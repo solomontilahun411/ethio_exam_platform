@@ -10,4 +10,6 @@ urlpatterns = [
     path("api/subjects/", include("apps.subjects.urls")),
 
     path("api/exams/", include("apps.exams.urls")),
+
+    path("api/attempts/", include("apps.attempts.urls")),
 ]
