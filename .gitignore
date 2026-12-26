@@ -8,3 +8,9 @@ coverage/
 !.env.example
 data/
 
+metadata.json
+data/
+.playwright-cli/
+node_modules/
+dist/
+.env
