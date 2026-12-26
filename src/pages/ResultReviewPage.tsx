@@ -1,0 +1,296 @@
+import { useEffect, useState } from 'react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  CircleSlash,
+  RotateCcw,
+  XCircle,
+} from 'lucide-react';
+import type { AppRoute } from '../components/Navbar';
+import { fetchAttemptResult, startExamAttempt } from '../lib/api';
+import {
+  formatDuration,
+  getScoreBandLabel,
+  type AttemptResult,
+} from '../shared/examLogic';
+
+interface ResultReviewPageProps {
+  attemptId: number;
+  onNavigate: (next: AppRoute) => void;
+  onRetakeStarted: (newAttemptId: number) => void;
+}
+
+type ReviewFilter = 'all' | 'correct' | 'incorrect' | 'unanswered';
+
+export function ResultReviewPage({
+  attemptId,
+  onNavigate,
+  onRetakeStarted,
+}: ResultReviewPageProps) {
+  const [result, setResult] = useState<AttemptResult | null>(null);
+  const [filter, setFilter] = useState<ReviewFilter>('all');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [retaking, setRetaking] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError('');
+    fetchAttemptResult(attemptId)
+      .then((res) => {
+        if (active) setResult(res);
+      })
+      .catch((err) => {
+        if (active) setError(err instanceof Error ? err.message : 'Unable to load results.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [attemptId]);
+
+  const handleRetake = async () => {
+    if (!result) return;
+    setRetaking(true);
+    try {
+      const started = await startExamAttempt(result.examId);
+      onRetakeStarted(started.attempt.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not restart exam.');
+      setRetaking(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <main className="max-w-5xl mx-auto px-6 py-20 text-center text-sm text-[#4b5850]">
+        Grading and loading answer explanations...
+      </main>
+    );
+  }
+
+  if (!result) {
+    return (
+      <main className="max-w-xl mx-auto px-6 py-20 text-center">
+        <h1 className="font-display text-2xl font-bold text-[#16201a]">Result unavailable</h1>
+        <p className="text-sm text-[#4b5850] mt-2">{error || 'Could not retrieve this attempt.'}</p>
+        <button
+          type="button"
+          onClick={() => onNavigate({ page: 'dashboard' })}
+          className="mt-6 px-5 py-2.5 text-sm font-semibold text-white bg-[#15623a] rounded-md cursor-pointer"
+        >
+          Go to Dashboard
+        </button>
+      </main>
+    );
+  }
+
+  const band = getScoreBandLabel(result.score);
+  const filteredAnswers = result.answers.filter((a) => {
+    if (filter === 'correct') return a.isCorrect;
+    if (filter === 'incorrect') return a.isAnswered && !a.isCorrect;
+    if (filter === 'unanswered') return !a.isAnswered;
+    return true;
+  });
+
+  return (
+    <main className="max-w-5xl mx-auto px-6 py-10 lg:py-14">
+      <button
+        type="button"
+        onClick={() => onNavigate({ page: 'dashboard' })}
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4b5850] hover:text-[#16201a] mb-6 cursor-pointer"
+      >
+        <ArrowLeft className="w-4 h-4" />
+        Back to Dashboard
+      </button>
+
+      {/* Summary Banner */}
+      <section className="bg-white border border-[#dde2d9] rounded-xl p-6 sm:p-8">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+          <div>
+            <p className="text-xs text-[#66736b]">
+              Grade {result.grade} · {result.subjectName} · {result.year} ·{' '}
+              {result.status === 'expired' ? 'Time expired (auto-submitted)' : 'Submitted'}
+            </p>
+            <h1 className="font-display text-3xl font-bold text-[#16201a] mt-1">
+              {result.examTitle}
+            </h1>
+            <p className="text-sm text-[#4b5850] mt-2">
+              Performance standing:{' '}
+              <span
+                className={`font-semibold ${
+                  band === 'Strong'
+                    ? 'text-[#15623a]'
+                    : band === 'Developing'
+                      ? 'text-[#a66906]'
+                      : 'text-[#b42318]'
+                }`}
+              >
+                {band}
+              </span>
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              type="button"
+              disabled={retaking}
+              onClick={handleRetake}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-[#16201a] bg-white border border-[#cfd6cc] rounded-md hover:border-[#15623a] hover:text-[#15623a] cursor-pointer disabled:opacity-60"
+            >
+              <RotateCcw className="w-4 h-4" />
+              {retaking ? 'Starting...' : 'Retake Exam'}
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: 'exams', grade: result.grade })}
+              className="px-4 py-2 text-sm font-semibold text-white bg-[#15623a] rounded-md hover:bg-[#0f4b2c] cursor-pointer"
+            >
+              More Grade {result.grade} Exams
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-8 pt-6 border-t border-[#eff2ec] grid grid-cols-2 sm:grid-cols-4 gap-6">
+          <div>
+            <p className="text-xs text-[#66736b]">Final Score</p>
+            <p className="font-mono tabular-nums text-3xl font-semibold text-[#16201a] mt-1">
+              {result.score.toFixed(1)}%
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-[#66736b]">Correct</p>
+            <p className="font-mono tabular-nums text-3xl font-semibold text-[#15623a] mt-1">
+              {result.correctAnswers}
+              <span className="text-base text-[#66736b] font-normal">
+                /{result.totalQuestions}
+              </span>
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-[#66736b]">Unanswered</p>
+            <p className="font-mono tabular-nums text-3xl font-semibold text-[#16201a] mt-1">
+              {result.unansweredQuestions}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-[#66736b]">Time Used</p>
+            <p className="font-mono tabular-nums text-3xl font-semibold text-[#16201a] mt-1">
+              {formatDuration(result.timeUsedSeconds)}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Answer Review Header & Filter */}
+      <div className="mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <h2 className="font-display text-2xl font-bold text-[#16201a]">
+          Question Review & Explanations
+        </h2>
+        <div
+          role="group"
+          aria-label="Filter reviewed questions"
+          className="inline-flex flex-wrap gap-1 p-1 bg-[#eff2ec] rounded-lg self-start"
+        >
+          {(
+            [
+              { key: 'all', label: `All (${result.totalQuestions})` },
+              { key: 'correct', label: `Correct (${result.correctAnswers})` },
+              { key: 'incorrect', label: `Incorrect (${result.incorrectAnswers})` },
+              { key: 'unanswered', label: `Unanswered (${result.unansweredQuestions})` },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              aria-pressed={filter === tab.key}
+              onClick={() => setFilter(tab.key)}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                filter === tab.key
+                  ? 'bg-white text-[#16201a] shadow-xs'
+                  : 'text-[#4b5850] hover:text-[#16201a]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Question Breakdown List */}
+      <div className="space-y-5">
+        {filteredAnswers.length === 0 ? (
+          <div className="p-8 bg-white border border-[#dde2d9] rounded-xl text-center text-sm text-[#4b5850]">
+            No questions match this filter.
+          </div>
+        ) : (
+          filteredAnswers.map((item) => (
+            <article
+              key={item.questionId}
+              className="bg-white border border-[#dde2d9] rounded-xl p-6"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#eff2ec]">
+                <span className="font-mono tabular-nums text-xs font-semibold text-[#66736b]">
+                  Question {item.order}
+                </span>
+                {item.isCorrect ? (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#15623a]">
+                    <CheckCircle2 className="w-4 h-4" />
+                    Correct
+                  </span>
+                ) : item.isAnswered ? (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#b42318]">
+                    <XCircle className="w-4 h-4" />
+                    Incorrect
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#a66906]">
+                    <CircleSlash className="w-4 h-4" />
+                    Unanswered
+                  </span>
+                )}
+              </div>
+
+              <h3 className="font-sans text-base font-semibold text-[#16201a] mt-4 leading-relaxed">
+                {item.question}
+              </h3>
+
+              <div className="mt-4 grid sm:grid-cols-2 gap-3 text-sm">
+                <div className="p-3 rounded-md bg-[#f7f8f5] border border-[#dde2d9]">
+                  <p className="text-xs text-[#66736b] mb-1">Your answer</p>
+                  <p
+                    className={`font-medium ${
+                      item.isCorrect
+                        ? 'text-[#15623a]'
+                        : item.isAnswered
+                          ? 'text-[#b42318]'
+                          : 'text-[#66736b]'
+                    }`}
+                  >
+                    {item.yourAnswer ?? 'No answer selected'}
+                  </p>
+                </div>
+                <div className="p-3 rounded-md bg-[#e8f2ec] border border-[#c3dccd]">
+                  <p className="text-xs text-[#3b5d49] mb-1">Correct answer</p>
+                  <p className="font-medium text-[#16201a]">
+                    {item.correctAnswer ?? '—'}
+                  </p>
+                </div>
+              </div>
+
+              {item.explanation && (
+                <div className="mt-4 pt-3 border-t border-[#eff2ec]">
+                  <p className="text-xs font-semibold text-[#16201a] mb-1">Explanation</p>
+                  <p className="text-sm text-[#4b5850] leading-relaxed">{item.explanation}</p>
+                </div>
+              )}
+            </article>
+          ))
+        )}
+      </div>
+    </main>
+  );
+}

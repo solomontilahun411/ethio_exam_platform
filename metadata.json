@@ -1,0 +1,6 @@
+{
+  "name": "EthioExam",
+  "description": "Ethiopian Grade 6, Grade 8, and Grade 12 national examination preparation platform with timed mock exams, autosaved attempts, instant explanations, and progress tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

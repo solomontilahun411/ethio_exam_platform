@@ -1,0 +1,206 @@
+import type {
+  ActiveAttemptPayload,
+  AttemptAnswerInput,
+  AttemptResult,
+  DashboardData,
+  ExamDetail,
+  ExamSummary,
+  GradeLevel,
+  SafeUser,
+  Subject,
+} from '../shared/examLogic';
+
+// Session token lives strictly in JS memory (never written to localStorage or sessionStorage).
+let memoryToken: string | null = null;
+
+export function setAuthToken(token: string | null): void {
+  memoryToken = token;
+}
+
+export function getAuthToken(): string | null {
+  return memoryToken;
+}
+
+export class ApiError extends Error {
+  status: number;
+  fieldErrors?: Record<string, string>;
+
+  constructor(message: string, status: number, fieldErrors?: Record<string, string>) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.fieldErrors = fieldErrors;
+  }
+}
+
+async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const headers = new Headers(options.headers);
+  if (!headers.has('Content-Type') && options.body) {
+    headers.set('Content-Type', 'application/json');
+  }
+  if (memoryToken) {
+    headers.set('Authorization', `Bearer ${memoryToken}`);
+  }
+
+  const response = await fetch(path, { ...options, headers });
+  const contentType = response.headers.get('content-type') ?? '';
+  const data = contentType.includes('application/json') ? await response.json() : null;
+
+  if (!response.ok) {
+    throw new ApiError(
+      data?.error ?? `Request failed (${response.status}).`,
+      response.status,
+      data?.errors,
+    );
+  }
+  return data as T;
+}
+
+export async function registerStudent(payload: {
+  fullName: string;
+  username: string;
+  email: string;
+  phone: string;
+  password: string;
+  confirmPassword: string;
+  grade: GradeLevel;
+}): Promise<{ user: SafeUser; token: string }> {
+  const result = await apiRequest<{ user: SafeUser; token: string }>('/api/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  setAuthToken(result.token);
+  return result;
+}
+
+export async function loginStudent(payload: {
+  identifier: string;
+  password: string;
+}): Promise<{ user: SafeUser; token: string }> {
+  const result = await apiRequest<{ user: SafeUser; token: string }>('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  setAuthToken(result.token);
+  return result;
+}
+
+export async function updateProfile(payload: {
+  fullName: string;
+  phone: string;
+  grade: GradeLevel;
+}): Promise<{ user: SafeUser }> {
+  return apiRequest<{ user: SafeUser }>('/api/auth/profile', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchAdminSetupStatus(): Promise<{
+  configured: boolean;
+  needsClaim: boolean;
+}> {
+  return apiRequest('/api/admin/setup-status');
+}
+
+export async function claimInstructorAccess(passcode: string): Promise<{
+  message: string;
+  user: SafeUser;
+  token: string;
+}> {
+  const result = await apiRequest<{ message: string; user: SafeUser; token: string }>(
+    '/api/admin/claim',
+    {
+      method: 'POST',
+      body: JSON.stringify({ passcode }),
+    },
+  );
+  setAuthToken(result.token);
+  return result;
+}
+
+export async function fetchSubjects(): Promise<Subject[]> {
+  const data = await apiRequest<{ subjects: Subject[] }>('/api/subjects');
+  return data.subjects;
+}
+
+export async function fetchExams(filters?: {
+  grade?: GradeLevel | null;
+  subject?: string | null;
+  search?: string;
+}): Promise<ExamSummary[]> {
+  const params = new URLSearchParams();
+  if (filters?.grade) params.set('grade', String(filters.grade));
+  if (filters?.subject) params.set('subject', filters.subject);
+  if (filters?.search?.trim()) params.set('search', filters.search.trim());
+  const qs = params.toString();
+  const data = await apiRequest<{ exams: ExamSummary[] }>(`/api/exams${qs ? `?${qs}` : ''}`);
+  return data.exams;
+}
+
+export async function fetchExamDetail(examId: number): Promise<ExamDetail> {
+  const data = await apiRequest<{ exam: ExamDetail }>(`/api/exams/${examId}`);
+  return data.exam;
+}
+
+export async function startExamAttempt(examId: number): Promise<ActiveAttemptPayload> {
+  return apiRequest<ActiveAttemptPayload>(`/api/attempts/exams/${examId}/start`, {
+    method: 'POST',
+  });
+}
+
+export async function fetchAttempt(attemptId: number): Promise<ActiveAttemptPayload> {
+  return apiRequest<ActiveAttemptPayload>(`/api/attempts/${attemptId}`);
+}
+
+export async function saveAttemptAnswer(
+  attemptId: number,
+  answer: AttemptAnswerInput,
+): Promise<{ remainingSeconds: number }> {
+  return apiRequest(`/api/attempts/${attemptId}/answers`, {
+    method: 'POST',
+    body: JSON.stringify(answer),
+  });
+}
+
+export async function submitAttempt(
+  attemptId: number,
+  answers: AttemptAnswerInput[],
+): Promise<{ message: string; result: AttemptResult }> {
+  return apiRequest(`/api/attempts/${attemptId}/submit`, {
+    method: 'POST',
+    body: JSON.stringify({ answers }),
+  });
+}
+
+export async function fetchAttemptResult(attemptId: number): Promise<AttemptResult> {
+  const data = await apiRequest<{ result: AttemptResult }>(
+    `/api/attempts/${attemptId}/result`,
+  );
+  return data.result;
+}
+
+export async function fetchDashboard(): Promise<DashboardData> {
+  const data = await apiRequest<{ dashboard: DashboardData }>('/api/dashboard');
+  return data.dashboard;
+}
+
+export async function createExam(payload: {
+  title: string;
+  subjectId: number;
+  grade: GradeLevel;
+  year: number;
+  durationMinutes: number;
+  description: string;
+  questions: Array<{
+    text: string;
+    explanation: string;
+    choices: string[];
+    correctIndex: number;
+  }>;
+}): Promise<{ exam: ExamSummary }> {
+  return apiRequest('/api/admin/exams', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
