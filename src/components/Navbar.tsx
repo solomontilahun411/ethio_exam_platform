@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Globe, Menu, X } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 import type { SafeUser } from '../shared/examLogic';
 
 export type AppRoute =
@@ -19,16 +20,17 @@ interface NavbarProps {
   onNavigate: (next: AppRoute) => void;
 }
 
-const NAV_ITEMS: Array<{ label: string; target: AppRoute }> = [
-  { label: 'Home', target: { page: 'home' } },
-  { label: 'Subjects', target: { page: 'subjects' } },
-  { label: 'Exams', target: { page: 'exams' } },
-  { label: 'Dashboard', target: { page: 'dashboard' } },
-  { label: 'About', target: { page: 'about' } },
-];
-
 export function Navbar({ route, user, onNavigate }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { lang, t, toggleLang } = useLanguage();
+
+  const navItems: Array<{ label: string; target: AppRoute }> = [
+    { label: t.nav.home, target: { page: 'home' } },
+    { label: t.nav.subjects, target: { page: 'subjects' } },
+    { label: t.nav.exams, target: { page: 'exams' } },
+    { label: t.nav.dashboard, target: { page: 'dashboard' } },
+    { label: t.nav.about, target: { page: 'about' } },
+  ];
 
   const handleGo = (target: AppRoute) => {
     setMenuOpen(false);
@@ -55,11 +57,11 @@ export function Navbar({ route, user, onNavigate }: NavbarProps) {
           aria-label="Primary navigation"
           className="hidden md:flex items-center gap-7 text-sm font-medium text-[#4b5850]"
         >
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const active = route.page === item.target.page;
             return (
               <a
-                key={item.label}
+                key={item.target.page}
                 href={`#${item.target.page}`}
                 onClick={(e) => {
                   e.preventDefault();
@@ -78,8 +80,18 @@ export function Navbar({ route, user, onNavigate }: NavbarProps) {
           })}
         </nav>
 
-        {/* Zone 3: Single primary action */}
+        {/* Zone 3: Language switcher + single primary action */}
         <div className="flex items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={toggleLang}
+            aria-label={lang === 'en' ? 'Switch language to Amharic' : 'ቋንቋ ወደ እንግሊዝኛ ቀይር'}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-[#4b5850] hover:text-[#15623a] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{t.nav.switchToLabel}</span>
+          </button>
+
           {user ? (
             <button
               type="button"
@@ -95,7 +107,7 @@ export function Navbar({ route, user, onNavigate }: NavbarProps) {
               onClick={() => handleGo({ page: 'auth', mode: 'login' })}
               className="hidden md:inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-[#15623a] rounded-md hover:bg-[#0f4b2c] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Sign In
+              {t.nav.signIn}
             </button>
           )}
 
@@ -103,7 +115,7 @@ export function Navbar({ route, user, onNavigate }: NavbarProps) {
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
             className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-md text-[#16201a] hover:bg-[#eff2ec] cursor-pointer"
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
             aria-expanded={menuOpen}
           >
             {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -114,11 +126,11 @@ export function Navbar({ route, user, onNavigate }: NavbarProps) {
       {/* Mobile navigation drawer */}
       {menuOpen && (
         <div className="md:hidden border-t border-[#dde2d9] bg-white px-6 py-4 space-y-2">
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const active = route.page === item.target.page;
             return (
               <a
-                key={item.label}
+                key={item.target.page}
                 href={`#${item.target.page}`}
                 onClick={(e) => {
                   e.preventDefault();
@@ -139,7 +151,7 @@ export function Navbar({ route, user, onNavigate }: NavbarProps) {
                 onClick={() => handleGo({ page: 'profile' })}
                 className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#15623a] rounded-md hover:bg-[#0f4b2c] cursor-pointer"
               >
-                Account ({user.username})
+                {t.nav.account} ({user.fullName.split(' ')[0] || user.username})
               </button>
             ) : (
               <button
@@ -147,7 +159,7 @@ export function Navbar({ route, user, onNavigate }: NavbarProps) {
                 onClick={() => handleGo({ page: 'auth', mode: 'login' })}
                 className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#15623a] rounded-md hover:bg-[#0f4b2c] cursor-pointer"
               >
-                Sign In
+                {t.nav.signIn}
               </button>
             )}
           </div>

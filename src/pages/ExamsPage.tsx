@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, PlayCircle, Search } from 'lucide-react';
 import type { AppRoute } from '../components/Navbar';
+import { useLanguage } from '../i18n/LanguageContext';
+import { translateSubjectName } from '../i18n/translations';
 import { fetchExams, startExamAttempt } from '../lib/api';
 import type {
   AttemptSummary,
@@ -20,13 +22,6 @@ interface ExamsPageProps {
   onAttemptStarted: (attemptId: number) => void;
 }
 
-const GRADE_FILTERS: Array<{ label: string; value: GradeLevel | null }> = [
-  { label: 'All Grades', value: null },
-  { label: 'Grade 6', value: 6 },
-  { label: 'Grade 8', value: 8 },
-  { label: 'Grade 12', value: 12 },
-];
-
 export function ExamsPage({
   subjects,
   initialGrade = null,
@@ -36,6 +31,7 @@ export function ExamsPage({
   onNavigate,
   onAttemptStarted,
 }: ExamsPageProps) {
+  const { lang, t } = useLanguage();
   const [grade, setGrade] = useState<GradeLevel | null>(initialGrade);
   const [subject, setSubject] = useState<string>(initialSubject ?? '');
   const [search, setSearch] = useState('');
@@ -43,6 +39,13 @@ export function ExamsPage({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [startingId, setStartingId] = useState<number | null>(null);
+
+  const gradeFilters: Array<{ label: string; value: GradeLevel | null }> = [
+    { label: t.exams.allGrades, value: null },
+    { label: t.gradeWord(6), value: 6 },
+    { label: t.gradeWord(8), value: 8 },
+    { label: t.gradeWord(12), value: 12 },
+  ];
 
   useEffect(() => {
     setGrade(initialGrade ?? null);
@@ -96,14 +99,11 @@ export function ExamsPage({
     <main className="max-w-7xl mx-auto px-6 py-12 lg:py-16">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
         <div className="max-w-2xl">
-          <p className="text-sm font-medium text-[#15623a] mb-2">Mock Examination Catalog</p>
+          <p className="text-sm font-medium text-[#15623a] mb-2">{t.exams.eyebrow}</p>
           <h1 className="font-display text-4xl font-bold text-[#16201a] text-balance">
-            Practice exams by grade and subject
+            {t.exams.title}
           </h1>
-          <p className="text-[#4b5850] mt-2">
-            Every paper uses a countdown timer, autosaves your answers, and unlocks
-            detailed explanations after submission.
-          </p>
+          <p className="text-[#4b5850] mt-2">{t.exams.body}</p>
         </div>
       </div>
 
@@ -112,11 +112,12 @@ export function ExamsPage({
         <div className="mb-8 p-5 bg-[#e8f2ec] border border-[#c3dccd] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <p className="text-sm font-semibold text-[#16201a]">
-              You have an exam in progress: {inProgressAttempts[0].examTitle}
+              {t.exams.resumeTitle(inProgressAttempts[0].examTitle)}
             </p>
             <p className="text-xs text-[#4b5850] mt-0.5">
-              Grade {inProgressAttempts[0].grade} · {inProgressAttempts[0].subjectName} ·{' '}
-              {inProgressAttempts[0].durationMinutes} min paper
+              {t.gradeWord(inProgressAttempts[0].grade)} ·{' '}
+              {translateSubjectName(inProgressAttempts[0].subjectName, lang)} ·{' '}
+              {inProgressAttempts[0].durationMinutes} {t.exams.minutesUnit}
             </p>
           </div>
           <button
@@ -125,7 +126,7 @@ export function ExamsPage({
             className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#15623a] rounded-md hover:bg-[#0f4b2c] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <PlayCircle className="w-4 h-4" />
-            Resume Attempt
+            {t.exams.resumeBtn}
           </button>
         </div>
       )}
@@ -137,11 +138,11 @@ export function ExamsPage({
           aria-label="Filter by grade level"
           className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#eff2ec] rounded-lg self-start"
         >
-          {GRADE_FILTERS.map((item) => {
+          {gradeFilters.map((item) => {
             const active = grade === item.value;
             return (
               <button
-                key={item.label}
+                key={item.value ?? 'all'}
                 type="button"
                 aria-pressed={active}
                 onClick={() => setGrade(item.value)}
@@ -158,9 +159,9 @@ export function ExamsPage({
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-          <div className="relative flex-1 sm:w-56">
+          <div className="relative flex-1 sm:w-64">
             <label htmlFor="exam-search" className="sr-only">
-              Search exams
+              {t.exams.searchPlaceholder}
             </label>
             <Search
               className="w-4 h-4 text-[#66736b] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -171,14 +172,14 @@ export function ExamsPage({
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search title or topic..."
+              placeholder={t.exams.searchPlaceholder}
               className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-[#cfd6cc] rounded-md text-[#16201a] placeholder:text-[#78857d] focus:border-[#15623a] focus:outline-none"
             />
           </div>
 
           <div>
             <label htmlFor="subject-filter" className="sr-only">
-              Filter by subject
+              {t.exams.allSubjects}
             </label>
             <select
               id="subject-filter"
@@ -186,10 +187,10 @@ export function ExamsPage({
               onChange={(e) => setSubject(e.target.value)}
               className="w-full sm:w-48 px-3 py-2 text-sm bg-white border border-[#cfd6cc] rounded-md text-[#16201a] focus:border-[#15623a] focus:outline-none"
             >
-              <option value="">All Subjects</option>
+              <option value="">{t.exams.allSubjects}</option>
               {subjects.map((s) => (
                 <option key={s.id} value={s.name}>
-                  {s.name}
+                  {translateSubjectName(s.name, lang)}
                 </option>
               ))}
             </select>
@@ -208,15 +209,13 @@ export function ExamsPage({
 
       {/* Results */}
       {loading ? (
-        <div className="py-16 text-center text-sm text-[#4b5850]">Loading mock exams...</div>
+        <div className="py-16 text-center text-sm text-[#4b5850]">{t.exams.loading}</div>
       ) : exams.length === 0 ? (
         <div className="py-16 text-center bg-white border border-[#dde2d9] rounded-xl mt-8 px-6">
           <h2 className="font-display text-2xl font-bold text-[#16201a]">
-            No matching exams found
+            {t.exams.emptyTitle}
           </h2>
-          <p className="text-sm text-[#4b5850] mt-2">
-            Try clearing your search query or choosing a different grade or subject.
-          </p>
+          <p className="text-sm text-[#4b5850] mt-2">{t.exams.emptyBody}</p>
           <button
             type="button"
             onClick={() => {
@@ -226,7 +225,7 @@ export function ExamsPage({
             }}
             className="mt-5 px-4 py-2 text-sm font-semibold text-[#15623a] border border-[#15623a] rounded-md hover:bg-[#e8f2ec] cursor-pointer"
           >
-            Reset Filters
+            {t.exams.resetFilters}
           </button>
         </div>
       ) : (
@@ -238,15 +237,15 @@ export function ExamsPage({
             >
               <div>
                 <p className="text-xs text-[#66736b] tabular-nums">
-                  Grade {exam.grade}
+                  {t.gradeWord(exam.grade)}
                   <span aria-hidden="true"> · </span>
-                  {exam.subjectName}
+                  {translateSubjectName(exam.subjectName, lang)}
                   <span aria-hidden="true"> · </span>
                   {exam.year}
                   <span aria-hidden="true"> · </span>
-                  {exam.durationMinutes} min
+                  {exam.durationMinutes} {t.exams.minutesUnit}
                   <span aria-hidden="true"> · </span>
-                  {exam.questionCount} questions
+                  {exam.questionCount} {t.exams.questionsUnit}
                 </p>
                 <h2 className="font-display text-xl font-bold text-[#16201a] mt-2">
                   {exam.title}
@@ -258,7 +257,7 @@ export function ExamsPage({
 
               <div className="mt-6 pt-4 border-t border-[#eff2ec] flex items-center justify-between gap-4">
                 <span className="text-xs text-[#66736b]">
-                  {user ? 'Ready to start' : 'Free student account required'}
+                  {user ? t.exams.readyToStart : t.exams.accountRequired}
                 </span>
                 <button
                   type="button"
@@ -267,10 +266,10 @@ export function ExamsPage({
                   className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-[#15623a] rounded-md hover:bg-[#0f4b2c] transition-colors disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {startingId === exam.id
-                    ? 'Starting...'
+                    ? t.exams.starting
                     : user
-                      ? 'Start Exam'
-                      : 'Sign In to Start'}
+                      ? t.exams.startExam
+                      : t.exams.signInToStart}
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>

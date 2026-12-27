@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLanguage } from '../i18n/LanguageContext';
 import { ApiError, loginStudent, registerStudent } from '../lib/api';
 import {
   validateRegistrationInput,
@@ -17,6 +18,7 @@ export function AuthPage({
   returnToExamId,
   onSuccess,
 }: AuthPageProps) {
+  const { t } = useLanguage();
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
 
   // Login state
@@ -40,7 +42,7 @@ export function AuthPage({
     e.preventDefault();
     setLoginError('');
     if (!identifier.trim() || !loginPassword) {
-      setLoginError('Please enter both your username or email and password.');
+      setLoginError(t.auth.missingLoginError);
       return;
     }
     setSubmitting(true);
@@ -101,14 +103,12 @@ export function AuthPage({
   return (
     <main className="max-w-lg mx-auto px-6 py-12 lg:py-16">
       <div className="text-center mb-8">
-        <p className="text-sm font-medium text-[#15623a] mb-2">Student Access</p>
+        <p className="text-sm font-medium text-[#15623a] mb-2">{t.auth.eyebrow}</p>
         <h1 className="font-display text-3xl md:text-4xl font-bold text-[#16201a]">
-          {mode === 'login' ? 'Welcome back' : 'Create your account'}
+          {mode === 'login' ? t.auth.welcomeBack : t.auth.createTitle}
         </h1>
         <p className="text-sm text-[#4b5850] mt-2">
-          {returnToExamId
-            ? 'Sign in or register to start your timed practice paper and save your score.'
-            : 'Track your Grade 6, Grade 8, and Grade 12 mock exam attempts across every subject.'}
+          {returnToExamId ? t.auth.subtitleReturn : t.auth.subtitleDefault}
         </p>
       </div>
 
@@ -133,7 +133,7 @@ export function AuthPage({
                 : 'text-[#4b5850] hover:text-[#16201a]'
             }`}
           >
-            Sign In
+            {t.auth.tabSignIn}
           </button>
           <button
             type="button"
@@ -149,7 +149,7 @@ export function AuthPage({
                 : 'text-[#4b5850] hover:text-[#16201a]'
             }`}
           >
-            Create Account
+            {t.auth.tabRegister}
           </button>
         </div>
 
@@ -160,7 +160,7 @@ export function AuthPage({
                 htmlFor="login-identifier"
                 className="block text-sm font-medium text-[#16201a] mb-1.5"
               >
-                Username or Email
+                {t.auth.identifierLabel}
               </label>
               <input
                 id="login-identifier"
@@ -168,7 +168,7 @@ export function AuthPage({
                 autoComplete="username"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="abebe_t or abebe@example.com"
+                placeholder={t.auth.identifierPlaceholder}
                 className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#cfd6cc] rounded-md text-[#16201a] focus:border-[#15623a] focus:outline-none"
               />
             </div>
@@ -178,7 +178,7 @@ export function AuthPage({
                 htmlFor="login-password"
                 className="block text-sm font-medium text-[#16201a] mb-1.5"
               >
-                Password
+                {t.auth.passwordLabel}
               </label>
               <input
                 id="login-password"
@@ -186,7 +186,7 @@ export function AuthPage({
                 autoComplete="current-password"
                 value={loginPassword}
                 onChange={(e) => setLoginPassword(e.target.value)}
-                placeholder="Enter your password"
+                placeholder={t.auth.passwordPlaceholder}
                 className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#cfd6cc] rounded-md text-[#16201a] focus:border-[#15623a] focus:outline-none"
               />
             </div>
@@ -205,17 +205,17 @@ export function AuthPage({
               disabled={submitting}
               className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#15623a] rounded-md hover:bg-[#0f4b2c] transition-colors disabled:opacity-60 cursor-pointer"
             >
-              {submitting ? 'Signing In...' : 'Sign In'}
+              {submitting ? t.auth.signingIn : t.auth.tabSignIn}
             </button>
 
             <p className="text-center text-xs text-[#4b5850] pt-2">
-              New to EthioExam?{' '}
+              {t.auth.newHere}{' '}
               <button
                 type="button"
                 onClick={() => setMode('register')}
                 className="font-semibold text-[#15623a] hover:underline cursor-pointer"
               >
-                Create a student account
+                {t.auth.createLink}
               </button>
             </p>
           </form>
@@ -226,14 +226,14 @@ export function AuthPage({
                 htmlFor="reg-fullname"
                 className="block text-sm font-medium text-[#16201a] mb-1.5"
               >
-                Full Name
+                {t.auth.fullName}
               </label>
               <input
                 id="reg-fullname"
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="Abebe Tadesse"
+                placeholder={t.auth.fullNamePlaceholder}
                 aria-invalid={Boolean(fieldErrors.fullName)}
                 className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#cfd6cc] rounded-md text-[#16201a] focus:border-[#15623a] focus:outline-none"
               />
@@ -248,7 +248,7 @@ export function AuthPage({
                   htmlFor="reg-username"
                   className="block text-sm font-medium text-[#16201a] mb-1.5"
                 >
-                  Username
+                  {t.auth.username}
                 </label>
                 <input
                   id="reg-username"
@@ -270,7 +270,7 @@ export function AuthPage({
                   htmlFor="reg-grade"
                   className="block text-sm font-medium text-[#16201a] mb-1.5"
                 >
-                  Examination Grade
+                  {t.auth.gradeLabel}
                 </label>
                 <select
                   id="reg-grade"
@@ -278,9 +278,9 @@ export function AuthPage({
                   onChange={(e) => setGrade(Number(e.target.value) as GradeLevel)}
                   className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#cfd6cc] rounded-md text-[#16201a] focus:border-[#15623a] focus:outline-none"
                 >
-                  <option value={6}>Grade 6</option>
-                  <option value={8}>Grade 8</option>
-                  <option value={12}>Grade 12</option>
+                  <option value={6}>{t.gradeWord(6)}</option>
+                  <option value={8}>{t.gradeWord(8)}</option>
+                  <option value={12}>{t.gradeWord(12)}</option>
                 </select>
                 {fieldErrors.grade && (
                   <p className="text-xs text-[#b42318] mt-1">{fieldErrors.grade}</p>
@@ -293,7 +293,7 @@ export function AuthPage({
                 htmlFor="reg-email"
                 className="block text-sm font-medium text-[#16201a] mb-1.5"
               >
-                Email Address
+                {t.auth.email}
               </label>
               <input
                 id="reg-email"
@@ -315,7 +315,8 @@ export function AuthPage({
                 htmlFor="reg-phone"
                 className="block text-sm font-medium text-[#16201a] mb-1.5"
               >
-                Phone Number <span className="text-[#66736b] font-normal">(Optional)</span>
+                {t.auth.phone}{' '}
+                <span className="text-[#66736b] font-normal">{t.auth.optional}</span>
               </label>
               <input
                 id="reg-phone"
@@ -337,7 +338,7 @@ export function AuthPage({
                   htmlFor="reg-password"
                   className="block text-sm font-medium text-[#16201a] mb-1.5"
                 >
-                  Password
+                  {t.auth.passwordLabel}
                 </label>
                 <input
                   id="reg-password"
@@ -345,7 +346,7 @@ export function AuthPage({
                   autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Min. 8 characters"
+                  placeholder={t.auth.minChars}
                   aria-invalid={Boolean(fieldErrors.password)}
                   className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#cfd6cc] rounded-md text-[#16201a] focus:border-[#15623a] focus:outline-none"
                 />
@@ -359,7 +360,7 @@ export function AuthPage({
                   htmlFor="reg-confirm"
                   className="block text-sm font-medium text-[#16201a] mb-1.5"
                 >
-                  Confirm Password
+                  {t.auth.confirmPassword}
                 </label>
                 <input
                   id="reg-confirm"
@@ -367,7 +368,7 @@ export function AuthPage({
                   autoComplete="new-password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Repeat password"
+                  placeholder={t.auth.repeatPassword}
                   aria-invalid={Boolean(fieldErrors.confirmPassword)}
                   className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#cfd6cc] rounded-md text-[#16201a] focus:border-[#15623a] focus:outline-none"
                 />
@@ -391,7 +392,7 @@ export function AuthPage({
               disabled={submitting}
               className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#15623a] rounded-md hover:bg-[#0f4b2c] transition-colors disabled:opacity-60 cursor-pointer"
             >
-              {submitting ? 'Creating Account...' : 'Create Account'}
+              {submitting ? t.auth.creatingAccount : t.auth.tabRegister}
             </button>
           </form>
         )}

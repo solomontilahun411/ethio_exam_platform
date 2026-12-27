@@ -1,0 +1,932 @@
+import type { GradeLevel } from '../shared/examLogic';
+
+export type Language = 'en' | 'am';
+
+export interface TranslationDict {
+  nav: {
+    home: string;
+    subjects: string;
+    exams: string;
+    dashboard: string;
+    about: string;
+    signIn: string;
+    account: string;
+    switchToLabel: string;
+    openMenu: string;
+    closeMenu: string;
+  };
+  footer: {
+    tagline: string;
+    platform: string;
+    mockExams: string;
+    aboutUs: string;
+    examGrades: string;
+    grade6Label: string;
+    grade8Label: string;
+    grade12Label: string;
+    studentAccount: string;
+    createAccount: string;
+    progressDashboard: string;
+    rights: string;
+    madeFor: string;
+  };
+  home: {
+    eyebrow: string;
+    heroTitle: string;
+    heroBody: string;
+    ctaPrimaryGuest: string;
+    ctaPrimaryUser: (grade: GradeLevel) => string;
+    ctaSecondary: string;
+    kpiTracks: string;
+    kpiExams: string;
+    kpiQuestions: string;
+    kpiSubjects: string;
+    chooseTrackTitle: string;
+    chooseTrackBody: string;
+    viewCatalog: string;
+    openGradeExams: (grade: GradeLevel) => string;
+    exploreSubjectsTitle: string;
+    exploreSubjectsBody: string;
+    seeAllSubjects: string;
+    browseExams: string;
+    examSingular: string;
+    examPlural: string;
+    howTitle: string;
+    howBody: string;
+    how1Title: string;
+    how1Body: string;
+    how2Title: string;
+    how2Body: string;
+    how3Title: string;
+    how3Body: string;
+    closingTitle: string;
+    closingBody: string;
+    closingGuest: string;
+    closingUser: string;
+    tracks: Record<GradeLevel, { title: string; subtitle: string; summary: string }>;
+  };
+  subjects: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    questionsLabel: string;
+    gradesLabel: string;
+    practiceBtn: (name: string) => string;
+  };
+  subjectNames: Record<string, string>;
+  subjectDescriptions: Record<string, string>;
+  exams: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    resumeTitle: (title: string) => string;
+    resumeBtn: string;
+    allGrades: string;
+    allSubjects: string;
+    searchPlaceholder: string;
+    loading: string;
+    emptyTitle: string;
+    emptyBody: string;
+    resetFilters: string;
+    minutesUnit: string;
+    questionsUnit: string;
+    readyToStart: string;
+    accountRequired: string;
+    startExam: string;
+    starting: string;
+    signInToStart: string;
+  };
+  auth: {
+    eyebrow: string;
+    welcomeBack: string;
+    createTitle: string;
+    subtitleReturn: string;
+    subtitleDefault: string;
+    tabSignIn: string;
+    tabRegister: string;
+    identifierLabel: string;
+    identifierPlaceholder: string;
+    passwordLabel: string;
+    passwordPlaceholder: string;
+    signingIn: string;
+    newHere: string;
+    createLink: string;
+    fullName: string;
+    fullNamePlaceholder: string;
+    username: string;
+    gradeLabel: string;
+    email: string;
+    phone: string;
+    optional: string;
+    confirmPassword: string;
+    minChars: string;
+    repeatPassword: string;
+    creatingAccount: string;
+    missingLoginError: string;
+  };
+  runner: {
+    loading: string;
+    unavailableTitle: string;
+    backToExams: string;
+    answeredSuffix: string;
+    timeLow: string;
+    submitExam: string;
+    questionOf: (current: number, total: number) => string;
+    saving: string;
+    saved: string;
+    flagged: string;
+    flagForReview: string;
+    previous: string;
+    nextQuestion: string;
+    reviewAndSubmit: string;
+    navigatorTitle: string;
+    answeredWord: string;
+    unansweredWord: string;
+    flaggedWord: string;
+    currentWord: string;
+    saveReturnLater: string;
+    dialogTitle: string;
+    dialogConfirm: string;
+    dialogContinue: string;
+    submitting: string;
+  };
+  result: {
+    loading: string;
+    unavailableTitle: string;
+    goDashboard: string;
+    backDashboard: string;
+    submitted: string;
+    expiredAuto: string;
+    standingLabel: string;
+    standingStrong: string;
+    standingDeveloping: string;
+    standingNeedsReview: string;
+    retakeExam: string;
+    starting: string;
+    moreGradeExams: (grade: GradeLevel) => string;
+    finalScore: string;
+    correct: string;
+    unanswered: string;
+    timeUsed: string;
+    reviewTitle: string;
+    filterAll: string;
+    filterCorrect: string;
+    filterIncorrect: string;
+    filterUnanswered: string;
+    noFilterMatch: string;
+    questionLabel: (order: number) => string;
+    yourAnswer: string;
+    noAnswerSelected: string;
+    correctAnswer: string;
+    explanation: string;
+    statusCorrect: string;
+    statusIncorrect: string;
+    statusUnanswered: string;
+  };
+  dashboard: {
+    guestEyebrow: string;
+    guestTitle: string;
+    guestBody: string;
+    progressOverview: string;
+    startGradeExam: (grade: GradeLevel) => string;
+    loading: string;
+    completedExams: string;
+    averageScore: string;
+    bestScore: string;
+    questionsPracticed: string;
+    emptyTitle: string;
+    emptyBody: (grade: GradeLevel) => string;
+    browseGradeExams: (grade: GradeLevel) => string;
+    masteryTitle: string;
+    masteryBody: string;
+    masteryEmpty: string;
+    attemptSingular: string;
+    attemptPlural: string;
+    bestLabel: string;
+    focusTitle: string;
+    focusBody: (subjects: string) => string;
+    recentTitle: string;
+    recentBody: string;
+    colExam: string;
+    colGrade: string;
+    colStatus: string;
+    colScore: string;
+    colAction: string;
+    statusSubmitted: string;
+    statusInProgress: string;
+    statusExpired: string;
+    resume: string;
+    review: string;
+  };
+  profile: {
+    adminRole: string;
+    studentRole: string;
+    title: string;
+    signOut: string;
+    personalDetails: string;
+    targetGrade: string;
+    saveChanges: string;
+    saving: string;
+    updatedMsg: string;
+    instructorTitle: string;
+    instructorClaimDesc: string;
+    instructorUnlockDesc: string;
+    setPasscodePlaceholder: string;
+    enterPasscodePlaceholder: string;
+    setPasscodeBtn: string;
+    unlockBtn: string;
+    verifying: string;
+    publishTitle: string;
+    publishDesc: string;
+    examTitleLabel: string;
+    subjectLabel: string;
+    gradeLabel: string;
+    minutesLabel: string;
+    shortDescLabel: string;
+    addQuestionBtn: string;
+    publishBtn: string;
+    publishing: string;
+    publishedMsg: string;
+    remove: string;
+    questionWord: string;
+  };
+  about: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    g6Title: string;
+    g6Body: string;
+    g8Title: string;
+    g8Body: string;
+    g12Title: string;
+    g12Body: string;
+    ctaTitle: string;
+    ctaBody: string;
+    ctaBtn: string;
+  };
+  gradeWord: (grade: GradeLevel) => string;
+}
+
+export const TRANSLATIONS: Record<Language, TranslationDict> = {
+  en: {
+    nav: {
+      home: 'Home',
+      subjects: 'Subjects',
+      exams: 'Exams',
+      dashboard: 'Dashboard',
+      about: 'About',
+      signIn: 'Sign In',
+      account: 'Account',
+      switchToLabel: 'አማርኛ',
+      openMenu: 'Open navigation menu',
+      closeMenu: 'Close navigation menu',
+    },
+    footer: {
+      tagline:
+        'Structured preparation for Ethiopian Grade 6, Grade 8, and Grade 12 national examinations with timed practice and clear explanations.',
+      platform: 'Platform',
+      mockExams: 'Mock Exams',
+      aboutUs: 'About Us',
+      examGrades: 'Exam Grades',
+      grade6Label: 'Grade 6 Primary Leaving',
+      grade8Label: 'Grade 8 Regional Exam',
+      grade12Label: 'Grade 12 University Entrance',
+      studentAccount: 'Student Account',
+      createAccount: 'Create Account',
+      progressDashboard: 'Progress Dashboard',
+      rights: 'All rights reserved.',
+      madeFor: 'Built for Ethiopian students preparing for national excellence.',
+    },
+    home: {
+      eyebrow: 'Ethiopian National Examination Preparation',
+      heroTitle: 'Prepare with clarity for Grade 6, 8, and 12 exams.',
+      heroBody:
+        'Practice full timed mock papers, save every answer automatically, review step-by-step explanations immediately after submission, and track which subjects need your attention most.',
+      ctaPrimaryGuest: 'Create Free Account',
+      ctaPrimaryUser: (g) => `Explore Grade ${g} Exams`,
+      ctaSecondary: 'Browse All Mock Exams',
+      kpiTracks: 'National grade tracks',
+      kpiExams: 'Timed mock exams',
+      kpiQuestions: 'Explained questions',
+      kpiSubjects: 'Core academic subjects',
+      chooseTrackTitle: 'Choose your examination track',
+      chooseTrackBody:
+        'Select your grade level to open tailored mock exams aligned with Ethiopian national blueprints.',
+      viewCatalog: 'View complete catalog',
+      openGradeExams: (g) => `Open Grade ${g} exams`,
+      exploreSubjectsTitle: 'Explore core subjects',
+      exploreSubjectsBody:
+        'Drill down by subject to strengthen weak topics before exam day.',
+      seeAllSubjects: 'See all subjects',
+      browseExams: 'Browse exams',
+      examSingular: 'exam',
+      examPlural: 'exams',
+      howTitle: 'Built around real exam discipline',
+      howBody:
+        'Every workflow keeps students focused on steady practice and honest feedback.',
+      how1Title: 'Timed practice & autosave',
+      how1Body:
+        'Sit each paper with an authoritative countdown clock, question palette, review flags, and automatic answer saving as you move between questions.',
+      how2Title: 'Instant grading & explanations',
+      how2Body:
+        'Submit once to see your exact score, unanswered count, and a step-by-step explanation comparing your choice against the correct answer.',
+      how3Title: 'Subject mastery tracking',
+      how3Body:
+        'Your dashboard aggregates every submitted attempt into average accuracy per subject so you know where to focus next.',
+      closingTitle: 'Start your exam preparation today.',
+      closingBody:
+        'Create a student account to track timed mock exams across Grade 6, Grade 8, and Grade 12.',
+      closingGuest: 'Create Student Account',
+      closingUser: 'Open My Dashboard',
+      tracks: {
+        6: {
+          title: 'Grade 6',
+          subtitle: 'Primary Leaving Preparation',
+          summary:
+            'Strengthen core skills in Mathematics, English, and General Science with guided question explanations.',
+        },
+        8: {
+          title: 'Grade 8',
+          subtitle: 'Regional Examination Preparation',
+          summary:
+            'Practice Mathematics, General Science, English, and Social Studies under realistic regional timing.',
+        },
+        12: {
+          title: 'Grade 12',
+          subtitle: 'University Entrance Preparation',
+          summary:
+            'Master ESSLCE-style mock exams across Mathematics, Physics, Chemistry, Biology, and English.',
+        },
+      },
+    },
+    subjects: {
+      eyebrow: 'Curriculum Directory',
+      title: 'Subjects covered on EthioExam',
+      body: 'Browse every active subject across Grade 6, Grade 8, and Grade 12 national examinations. Select a subject to filter matching mock papers.',
+      questionsLabel: 'questions',
+      gradesLabel: 'Grades:',
+      practiceBtn: (name) => `Practice ${name}`,
+    },
+    subjectNames: {
+      Mathematics: 'Mathematics',
+      Physics: 'Physics',
+      Chemistry: 'Chemistry',
+      Biology: 'Biology',
+      English: 'English',
+      'General Science': 'General Science',
+      'Social Studies': 'Social Studies',
+    },
+    subjectDescriptions: {
+      Mathematics:
+        'Algebra, geometry, trigonometry, calculus, and quantitative problem solving across Ethiopian national syllabi.',
+      Physics:
+        'Mechanics, electricity, magnetism, waves, and modern physics aligned with the Grade 12 ESSLCE blueprint.',
+      Chemistry:
+        'Atomic structure, chemical bonding, equilibrium, electrochemistry, and organic chemistry fundamentals.',
+      Biology:
+        'Cell biology, genetics, evolution, human physiology, and Ethiopian biodiversity and ecology.',
+      English:
+        'Reading comprehension, grammar accuracy, vocabulary in context, and communicative writing skills.',
+      'General Science':
+        'Integrated life, physical, and earth sciences designed for Grade 6 primary and Grade 8 regional examinations.',
+      'Social Studies':
+        'Ethiopian geography, East African history, civic responsibility, and sustainable resource stewardship.',
+    },
+    exams: {
+      eyebrow: 'Mock Examination Catalog',
+      title: 'Practice exams by grade and subject',
+      body: 'Every paper uses a countdown timer, autosaves your answers, and unlocks detailed explanations after submission.',
+      resumeTitle: (t) => `You have an exam in progress: ${t}`,
+      resumeBtn: 'Resume Attempt',
+      allGrades: 'All Grades',
+      allSubjects: 'All Subjects',
+      searchPlaceholder: 'Search title or topic...',
+      loading: 'Loading mock exams...',
+      emptyTitle: 'No matching exams found',
+      emptyBody: 'Try clearing your search query or choosing a different grade or subject.',
+      resetFilters: 'Reset Filters',
+      minutesUnit: 'min',
+      questionsUnit: 'questions',
+      readyToStart: 'Ready to start',
+      accountRequired: 'Free student account required',
+      startExam: 'Start Exam',
+      starting: 'Starting...',
+      signInToStart: 'Sign In to Start',
+    },
+    auth: {
+      eyebrow: 'Student Access',
+      welcomeBack: 'Welcome back',
+      createTitle: 'Create your account',
+      subtitleReturn:
+        'Sign in or register to start your timed practice paper and save your score.',
+      subtitleDefault:
+        'Track your Grade 6, Grade 8, and Grade 12 mock exam attempts across every subject.',
+      tabSignIn: 'Sign In',
+      tabRegister: 'Create Account',
+      identifierLabel: 'Username or Email',
+      identifierPlaceholder: 'abebe_t or abebe@example.com',
+      passwordLabel: 'Password',
+      passwordPlaceholder: 'Enter your password',
+      signingIn: 'Signing In...',
+      newHere: 'New to EthioExam?',
+      createLink: 'Create a student account',
+      fullName: 'Full Name',
+      fullNamePlaceholder: 'Abebe Tadesse',
+      username: 'Username',
+      gradeLabel: 'Examination Grade',
+      email: 'Email Address',
+      phone: 'Phone Number',
+      optional: '(Optional)',
+      confirmPassword: 'Confirm Password',
+      minChars: 'Min. 8 characters',
+      repeatPassword: 'Repeat password',
+      creatingAccount: 'Creating Account...',
+      missingLoginError: 'Please enter both your username or email and password.',
+    },
+    runner: {
+      loading: 'Preparing your timed exam paper...',
+      unavailableTitle: 'Exam unavailable',
+      backToExams: 'Back to Exams',
+      answeredSuffix: 'answered',
+      timeLow: 'Time low',
+      submitExam: 'Submit Exam',
+      questionOf: (c, t) => `Question ${c} of ${t}`,
+      saving: 'Saving...',
+      saved: 'Saved',
+      flagged: 'Flagged',
+      flagForReview: 'Flag for review',
+      previous: 'Previous',
+      nextQuestion: 'Next Question',
+      reviewAndSubmit: 'Review & Submit',
+      navigatorTitle: 'Question Navigator',
+      answeredWord: 'Answered',
+      unansweredWord: 'Unanswered',
+      flaggedWord: 'Flagged',
+      currentWord: 'Current',
+      saveReturnLater: 'Save & Return Later',
+      dialogTitle: 'Submit this examination?',
+      dialogConfirm: 'Confirm & Submit',
+      dialogContinue: 'Continue Exam',
+      submitting: 'Submitting...',
+    },
+    result: {
+      loading: 'Grading and loading answer explanations...',
+      unavailableTitle: 'Result unavailable',
+      goDashboard: 'Go to Dashboard',
+      backDashboard: 'Back to Dashboard',
+      submitted: 'Submitted',
+      expiredAuto: 'Time expired (auto-submitted)',
+      standingLabel: 'Performance standing:',
+      standingStrong: 'Strong',
+      standingDeveloping: 'Developing',
+      standingNeedsReview: 'Needs Review',
+      retakeExam: 'Retake Exam',
+      starting: 'Starting...',
+      moreGradeExams: (g) => `More Grade ${g} Exams`,
+      finalScore: 'Final Score',
+      correct: 'Correct',
+      unanswered: 'Unanswered',
+      timeUsed: 'Time Used',
+      reviewTitle: 'Question Review & Explanations',
+      filterAll: 'All',
+      filterCorrect: 'Correct',
+      filterIncorrect: 'Incorrect',
+      filterUnanswered: 'Unanswered',
+      noFilterMatch: 'No questions match this filter.',
+      questionLabel: (o) => `Question ${o}`,
+      yourAnswer: 'Your answer',
+      noAnswerSelected: 'No answer selected',
+      correctAnswer: 'Correct answer',
+      explanation: 'Explanation',
+      statusCorrect: 'Correct',
+      statusIncorrect: 'Incorrect',
+      statusUnanswered: 'Unanswered',
+    },
+    dashboard: {
+      guestEyebrow: 'Student Progress',
+      guestTitle: 'Track every mock exam in one place.',
+      guestBody:
+        'Sign in or create a free student account to save timed exam attempts, monitor subject mastery, and review past explanations anytime.',
+      progressOverview: 'Progress Overview',
+      startGradeExam: (g) => `Start Grade ${g} Exam`,
+      loading: 'Loading your progress metrics...',
+      completedExams: 'Completed Exams',
+      averageScore: 'Average Score',
+      bestScore: 'Best Score',
+      questionsPracticed: 'Questions Practiced',
+      emptyTitle: 'No exam attempts yet',
+      emptyBody: (g) =>
+        `Take your first Grade ${g} practice paper to unlock subject mastery scores and full answer review history.`,
+      browseGradeExams: (g) => `Browse Grade ${g} Exams`,
+      masteryTitle: 'Subject Mastery',
+      masteryBody: 'Average accuracy across submitted papers.',
+      masteryEmpty: 'Submit an in-progress exam to see your subject breakdown.',
+      attemptSingular: 'attempt',
+      attemptPlural: 'attempts',
+      bestLabel: 'Best',
+      focusTitle: 'Recommended focus',
+      focusBody: (s) =>
+        `Spend extra revision time on ${s} to bring averages above 70%.`,
+      recentTitle: 'Recent Attempts',
+      recentBody:
+        'Open any submitted paper to review explanations or resume active sessions.',
+      colExam: 'Exam',
+      colGrade: 'Grade',
+      colStatus: 'Status',
+      colScore: 'Score',
+      colAction: 'Action',
+      statusSubmitted: 'Submitted',
+      statusInProgress: 'In progress',
+      statusExpired: 'Expired',
+      resume: 'Resume',
+      review: 'Review',
+    },
+    profile: {
+      adminRole: 'Instructor / Admin',
+      studentRole: 'Student',
+      title: 'Account Settings',
+      signOut: 'Sign Out',
+      personalDetails: 'Personal Details',
+      targetGrade: 'Target Grade',
+      saveChanges: 'Save Changes',
+      saving: 'Saving...',
+      updatedMsg: 'Profile updated.',
+      instructorTitle: 'Instructor Exam Publishing',
+      instructorClaimDesc:
+        'First-run setup: choose an instructor passcode (minimum 8 characters) to enable creating and publishing new mock exams.',
+      instructorUnlockDesc:
+        'Enter the instructor passcode to publish new exams to the student catalog.',
+      setPasscodePlaceholder: 'Set instructor passcode',
+      enterPasscodePlaceholder: 'Enter instructor passcode',
+      setPasscodeBtn: 'Set Passcode',
+      unlockBtn: 'Unlock Tools',
+      verifying: 'Verifying...',
+      publishTitle: 'Publish New Mock Exam',
+      publishDesc:
+        'Add a timed practice paper and answer key explanations straight to the catalog.',
+      examTitleLabel: 'Exam Title',
+      subjectLabel: 'Subject',
+      gradeLabel: 'Grade',
+      minutesLabel: 'Minutes',
+      shortDescLabel: 'Short Description',
+      addQuestionBtn: 'Add Another Question',
+      publishBtn: 'Publish Mock Exam',
+      publishing: 'Publishing...',
+      publishedMsg: 'New mock exam published to the catalog.',
+      remove: 'Remove',
+      questionWord: 'Question',
+    },
+    about: {
+      eyebrow: 'About EthioExam',
+      title: 'Focused preparation built for Ethiopian students.',
+      body: 'EthioExam brings Grade 6 primary leaving exams, Grade 8 regional assessments, and Grade 12 university entrance mock papers into one calm, dependable study workspace.',
+      g6Title: 'Grade 6 Primary Track',
+      g6Body:
+        'Clear arithmetic, grammar, and foundational science exercises designed to build confidence for students sitting their first national milestone.',
+      g8Title: 'Grade 8 Regional Track',
+      g8Body:
+        'Timed regional mock exams across Mathematics, General Science, English, and Social Studies covering Ethiopian geography and history.',
+      g12Title: 'Grade 12 Entrance Track',
+      g12Body:
+        'University entrance preparation papers with authoritative server-verified timers, answer keys kept hidden until submission, and full explanations.',
+      ctaTitle: 'Ready to sit a practice paper?',
+      ctaBody:
+        'Browse the mock exam catalog and start tracking your progress across subjects.',
+      ctaBtn: 'Browse Mock Exams',
+    },
+    gradeWord: (g) => `Grade ${g}`,
+  },
+
+  am: {
+    nav: {
+      home: 'መነሻ',
+      subjects: 'ትምህርቶች',
+      exams: 'ፈተናዎች',
+      dashboard: 'ዳሽቦርድ',
+      about: 'ስለ እኛ',
+      signIn: 'ግባ',
+      account: 'መለያ',
+      switchToLabel: 'English',
+      openMenu: 'ሜኑ ክፈት',
+      closeMenu: 'ሜኑ ዝጋ',
+    },
+    footer: {
+      tagline:
+        'ለ6ኛ፣ 8ኛ እና 12ኛ ክፍል ብሔራዊ የኢትዮጵያ ፈተናዎች በጊዜ ገደብ እና ግልጽ ማብራሪያ የተደገፈ የተደራጀ ዝግጅት።',
+      platform: 'መድረክ',
+      mockExams: 'የልምምድ ፈተናዎች',
+      aboutUs: 'ስለ እኛ',
+      examGrades: 'የፈተና ክፍሎች',
+      grade6Label: '6ኛ ክፍል መልቀቂያ',
+      grade8Label: '8ኛ ክፍል ክልላዊ ፈተና',
+      grade12Label: '12ኛ ክፍል መግቢያ ፈተና',
+      studentAccount: 'የተማሪ መለያ',
+      createAccount: 'አካውንት ፍጠር',
+      progressDashboard: 'የእድገት ዳሽቦርድ',
+      rights: 'መብቱ በህግ የተጠበቀ ነው።',
+      madeFor: 'ለኢትዮጵያ ተማሪዎች ስኬት የተገነባ።',
+    },
+    home: {
+      eyebrow: 'የኢትዮጵያ ብሔራዊ ፈተና ዝግጅት',
+      heroTitle: 'ለ6ኛ፣ 8ኛ እና 12ኛ ክፍል ፈተናዎች በግልጽነት ተዘጋጁ።',
+      heroBody:
+        'በጊዜ ገደብ የሚሠሩ የልምምድ ፈተናዎችን ይውሰዱ፣ መልስዎን በራስ-ሰር ያስቀምጡ፣ ወዲያውኑ ማብራሪያ ያለው ውጤትዎን ይመልከቱ እና የትኛው ትምህርት ተጨማሪ ዝግጅት እንደሚያስፈልገው ይከታተሉ።',
+      ctaPrimaryGuest: 'ነፃ አካውንት ፍጠር',
+      ctaPrimaryUser: (g) => `የ${g}ኛ ክፍል ፈተናዎች`,
+      ctaSecondary: 'ሁሉንም ፈተናዎች እይ',
+      kpiTracks: 'የብሔራዊ ፈተና ደረጃዎች',
+      kpiExams: 'የልምምድ ፈተናዎች',
+      kpiQuestions: 'ማብራሪያ ያላቸው ጥያቄዎች',
+      kpiSubjects: 'ዋና ትምህርቶች',
+      chooseTrackTitle: 'የፈተና ክፍልዎን ይምረጡ',
+      chooseTrackBody:
+        'ከኢትዮጵያ ብሔራዊ ሥርዓተ ትምህርት ጋር የተጣጣሙ የልምምድ ፈተናዎችን ለመክፈት ክፍልዎን ይምረጡ።',
+      viewCatalog: 'ሙሉ ዝርዝሩን እይ',
+      openGradeExams: (g) => `የ${g}ኛ ክፍል ፈተናዎችን ክፈት`,
+      exploreSubjectsTitle: 'ዋና ትምህርቶችን ይመልከቱ',
+      exploreSubjectsBody: 'ከፈተና ቀን በፊት ደካማ ክፍሎችን ለማጠናከር በትምህርት ይለማመዱ።',
+      seeAllSubjects: 'ሁሉንም ትምህርቶች እይ',
+      browseExams: 'ፈተናዎችን እይ',
+      examSingular: 'ፈተና',
+      examPlural: 'ፈተናዎች',
+      howTitle: 'በእውነተኛ የፈተና ስነ-ሥርዓት የተገነባ',
+      howBody: 'እያንዳንዱ ሂደት ተማሪዎች በትኩረት እንዲለማመዱና ትክክለኛ ግብረመልስ እንዲያገኙ ያግዛል።',
+      how1Title: 'የጊዜ ገደብ እና ራስ-ሰር ማስቀመጥ',
+      how1Body:
+        'እያንዳንዱን ፈተና በቆጣሪ ሰዓት፣ በጥያቄ መዘዋወሪያ፣ በምልክት ማድረጊያ እና መልስን በራስ-ሰር በማስቀመጥ ይውሰዱ።',
+      how2Title: 'ፈጣን ውጤት እና ማብራሪያ',
+      how2Body:
+        'ፈተናውን እንዳስገቡ ውጤትዎን፣ ያልተመለሱ ጥያቄዎችን እና የመልስዎን ማብራሪያ ወዲያውኑ ያግኙ።',
+      how3Title: 'የትምህርት እድገት መከታተያ',
+      how3Body:
+        'ዳሽቦርድዎ ሁሉንም ፈተናዎች በማጠቃለል ቀጣይ ትኩረት የሚሹ ትምህርቶችን በግልጽ ያሳያል።',
+      closingTitle: 'የፈተና ዝግጅትዎን ዛሬ ይጀምሩ።',
+      closingBody:
+        'የ6ኛ፣ 8ኛ እና 12ኛ ክፍል የልምምድ ፈተናዎችዎን ለመከታተል የተማሪ አካውንት ይፍጠሩ።',
+      closingGuest: 'የተማሪ አካውንት ፍጠር',
+      closingUser: 'ዳሽቦርዴን ክፈት',
+      tracks: {
+        6: {
+          title: '6ኛ ክፍል',
+          subtitle: 'የመጀመሪያ ደረጃ መልቀቂያ ዝግጅት',
+          summary: 'በሂሳብ፣ በእንግሊዝኛ እና በአጠቃላይ ሳይንስ መሠረታዊ ክህሎቶችን በማብራሪያ ያጠናክሩ።',
+        },
+        8: {
+          title: '8ኛ ክፍል',
+          subtitle: 'የክልላዊ ፈተና ዝግጅት',
+          summary: 'ሂሳብ፣ አጠቃላይ ሳይንስ፣ እንግሊዝኛ እና ማህበራዊ ጥናትን በእውነተኛ ጊዜ ገደብ ይለማመዱ።',
+        },
+        12: {
+          title: '12ኛ ክፍል',
+          subtitle: 'የዩኒቨርሲቲ መግቢያ ፈተና ዝግጅት',
+          summary: 'በሂሳብ፣ ፊዚክስ፣ ኬሚስትሪ፣ ባዮሎጂ እና እንግሊዝኛ የመግቢያ ፈተና ሞዴሎችን ይሥሩ።',
+        },
+      },
+    },
+    subjects: {
+      eyebrow: 'የትምህርቶች ዝርዝር',
+      title: 'በEthioExam የሚሸፈኑ ትምህርቶች',
+      body: 'ለ6ኛ፣ 8ኛ እና 12ኛ ክፍል ብሔራዊ ፈተናዎች የተዘጋጁ ንቁ ትምህርቶችን ይመልከቱ።',
+      questionsLabel: 'ጥያቄዎች',
+      gradesLabel: 'ክፍሎች፦',
+      practiceBtn: (name) => `${name} ተለማመድ`,
+    },
+    subjectNames: {
+      Mathematics: 'ሂሳብ',
+      Physics: 'ፊዚክስ',
+      Chemistry: 'ኬሚስትሪ',
+      Biology: 'ባዮሎጂ',
+      English: 'እንግሊዝኛ',
+      'General Science': 'አጠቃላይ ሳይንስ',
+      'Social Studies': 'ማህበራዊ ጥናት',
+    },
+    subjectDescriptions: {
+      Mathematics: 'አልጀብራ፣ ጂኦሜትሪ፣ ትሪጎኖሜትሪ፣ ካልኩለስ እና የቁጥር ችግር መፍታት።',
+      Physics: 'ሜካኒክስ፣ ኤሌክትሪሲቲ፣ ማግኔቲዝም፣ ሞገዶች እና ዘመናዊ ፊዚክስ።',
+      Chemistry: 'የአቶም መዋቅር፣ ኬሚካላዊ ትስስር፣ ሚዛናዊነት እና ኦርጋኒክ ኬሚስትሪ።',
+      Biology: 'የሕዋስ ባዮሎጂ፣ ጄኔቲክስ፣ ዝግመተ ለውጥ እና የኢትዮጵያ ብዝሀ ሕይወት።',
+      English: 'የንባብ ግንዛቤ፣ ሰዋስው፣ ቃላት እና የአጻጻፍ ክህሎቶች።',
+      'General Science': 'ለ6ኛ እና 8ኛ ክፍል የተዋሃደ የሕይወት፣ አካላዊ እና የምድር ሳይንስ።',
+      'Social Studies': 'የኢትዮጵያ ጂኦግራፊ፣ ታሪክ፣ ሥነ-ዜጋ እና የተፈጥሮ ሀብት ጥበቃ።',
+    },
+    exams: {
+      eyebrow: 'የልምምድ ፈተናዎች ካታሎግ',
+      title: 'ፈተናዎችን በክፍል እና በትምህርት ይምረጡ',
+      body: 'እያንዳንዱ ፈተና ቆጣሪ ሰዓት፣ ራስ-ሰር መልስ ማስቀመጫ እና ከማስገባት በኋላ ዝርዝር ማብራሪያ አለው።',
+      resumeTitle: (t) => `በሂደት ላይ ያለ ፈተና አለዎት፦ ${t}`,
+      resumeBtn: 'ፈተናውን ቀጥል',
+      allGrades: 'ሁሉም ክፍሎች',
+      allSubjects: 'ሁሉም ትምህርቶች',
+      searchPlaceholder: 'በርዕስ ወይም ርዕሰ ጉዳይ ፈልግ...',
+      loading: 'ፈተናዎች በመጫን ላይ ናቸው...',
+      emptyTitle: 'ተዛማጅ ፈተና አልተገኘም',
+      emptyBody: 'ፍለጋዎን ያጽዱ ወይም ሌላ ክፍልና ትምህርት ይምረጡ።',
+      resetFilters: 'ማጣሪያዎችን አጽዳ',
+      minutesUnit: 'ደቂቃ',
+      questionsUnit: 'ጥያቄዎች',
+      readyToStart: 'ለመጀመር ዝግጁ',
+      accountRequired: 'ነፃ የተማሪ አካውንት ያስፈልጋል',
+      startExam: 'ፈተና ጀምር',
+      starting: 'በመጀመር ላይ...',
+      signInToStart: 'ለመጀመር ግባ',
+    },
+    auth: {
+      eyebrow: 'የተማሪ መግቢያ',
+      welcomeBack: 'እንኳን በደህና ተመለሱ',
+      createTitle: 'አካውንትዎን ይፍጠሩ',
+      subtitleReturn: 'ፈተናውን ለመጀመርና ውጤትዎን ለማስቀመጥ ይግቡ ወይም ይመዝገቡ።',
+      subtitleDefault: 'የ6ኛ፣ 8ኛ እና 12ኛ ክፍል ፈተናዎችዎን በአንድ ቦታ ይከታተሉ።',
+      tabSignIn: 'ግባ',
+      tabRegister: 'አካውንት ፍጠር',
+      identifierLabel: 'የተጠቃሚ ስም ወይም ኢሜይል',
+      identifierPlaceholder: 'abebe_t ወይም abebe@example.com',
+      passwordLabel: 'የይለፍ ቃል',
+      passwordPlaceholder: 'የይለፍ ቃልዎን ያስገቡ',
+      signingIn: 'በመግባት ላይ...',
+      newHere: 'ለEthioExam አዲስ ነዎት?',
+      createLink: 'የተማሪ አካውንት ይፍጠሩ',
+      fullName: 'ሙሉ ስም',
+      fullNamePlaceholder: 'አበበ ታደሰ',
+      username: 'የተጠቃሚ ስም',
+      gradeLabel: 'የፈተና ክፍል',
+      email: 'ኢሜይል አድራሻ',
+      phone: 'ስልክ ቁጥር',
+      optional: '(አማራጭ)',
+      confirmPassword: 'የይለፍ ቃል ያረጋግጡ',
+      minChars: 'ቢያንስ 8 ፊደላት',
+      repeatPassword: 'የይለፍ ቃል ይድገሙ',
+      creatingAccount: 'በመፍጠር ላይ...',
+      missingLoginError: 'እባክዎ የተጠቃሚ ስም ወይም ኢሜይል እና የይለፍ ቃል ያስገቡ።',
+    },
+    runner: {
+      loading: 'የፈተና ወረቀትዎ በመዘጋጀት ላይ ነው...',
+      unavailableTitle: 'ፈተናው አይገኝም',
+      backToExams: 'ወደ ፈተናዎች ተመለስ',
+      answeredSuffix: 'ተመልሷል',
+      timeLow: 'ጊዜው አልቋል ሊል ነው',
+      submitExam: 'ፈተና አስገባ',
+      questionOf: (c, t) => `ጥያቄ ${c} ከ ${t}`,
+      saving: 'በማስቀመጥ ላይ...',
+      saved: 'ተቀምጧል',
+      flagged: 'ምልክት ተደርጓል',
+      flagForReview: 'ለክለሳ ምልክት አድርግ',
+      previous: 'ቀዳሚ',
+      nextQuestion: 'ቀጣይ ጥያቄ',
+      reviewAndSubmit: 'ከልስ እና አስገባ',
+      navigatorTitle: 'የጥያቄ መዘዋወሪያ',
+      answeredWord: 'የተመለሰ',
+      unansweredWord: 'ያልተመለሰ',
+      flaggedWord: 'ምልክት የተደረገ',
+      currentWord: 'አሁን ያሉበት',
+      saveReturnLater: 'አስቀምጠህ ቆይተህ ተመለስ',
+      dialogTitle: 'ይህን ፈተና ማስገባት ይፈልጋሉ?',
+      dialogConfirm: 'አረጋግጥ እና አስገባ',
+      dialogContinue: 'ፈተናውን ቀጥል',
+      submitting: 'በማስገባት ላይ...',
+    },
+    result: {
+      loading: 'ውጤትዎ እና ማብራሪያዎቹ በመጫን ላይ ናቸው...',
+      unavailableTitle: 'ውጤት አልተገኘም',
+      goDashboard: 'ወደ ዳሽቦርድ ሂድ',
+      backDashboard: 'ወደ ዳሽቦርድ ተመለስ',
+      submitted: 'ተልኳል',
+      expiredAuto: 'ጊዜው ስላለቀ በራስ-ሰር ተልኳል',
+      standingLabel: 'የውጤት ደረጃ፦',
+      standingStrong: 'ጠንካራ',
+      standingDeveloping: 'በማደግ ላይ',
+      standingNeedsReview: 'ክለሳ ያስፈልጋል',
+      retakeExam: 'ፈተናውን እንደገና ውሰድ',
+      starting: 'በመጀመር ላይ...',
+      moreGradeExams: (g) => `ተጨማሪ የ${g}ኛ ክፍል ፈተናዎች`,
+      finalScore: 'የመጨረሻ ውጤት',
+      correct: 'ትክክል',
+      unanswered: 'ያልተመለሰ',
+      timeUsed: 'የተጠቀሙት ጊዜ',
+      reviewTitle: 'የጥያቄ ግምገማ እና ማብራሪያ',
+      filterAll: 'ሁሉም',
+      filterCorrect: 'ትክክል',
+      filterIncorrect: 'ስህተት',
+      filterUnanswered: 'ያልተመለሰ',
+      noFilterMatch: 'ከዚህ ማጣሪያ ጋር የሚዛመድ ጥያቄ የለም።',
+      questionLabel: (o) => `ጥያቄ ${o}`,
+      yourAnswer: 'የእርስዎ መልስ',
+      noAnswerSelected: 'መልስ አልተመረጠም',
+      correctAnswer: 'ትክክለኛው መልስ',
+      explanation: 'ማብራሪያ',
+      statusCorrect: 'ትክክል',
+      statusIncorrect: 'ስህተት',
+      statusUnanswered: 'ያልተመለሰ',
+    },
+    dashboard: {
+      guestEyebrow: 'የተማሪ እድገት',
+      guestTitle: 'እያንዳንዱን ፈተና በአንድ ቦታ ይከታተሉ።',
+      guestBody:
+        'ውጤቶችዎን ለማስቀመጥ፣ በየትምህርቱ ያለዎትን ብቃት ለማየት እና ማብራሪያዎችን ለመከለስ ይግቡ ወይም አካውንት ይፍጠሩ።',
+      progressOverview: 'የእድገት ማጠቃለያ',
+      startGradeExam: (g) => `የ${g}ኛ ክፍል ፈተና ጀምር`,
+      loading: 'መረጃዎች በመጫን ላይ ናቸው...',
+      completedExams: 'የተጠናቀቁ ፈተናዎች',
+      averageScore: 'አማካይ ውጤት',
+      bestScore: 'ከፍተኛ ውጤት',
+      questionsPracticed: 'የተለማመዱት ጥያቄዎች',
+      emptyTitle: 'ገና ፈተና አልወሰዱም',
+      emptyBody: (g) =>
+        `የትምህርት እድገት መለኪያዎችን ለማየት የመጀመሪያውን የ${g}ኛ ክፍል ፈተና ይውሰዱ።`,
+      browseGradeExams: (g) => `የ${g}ኛ ክፍል ፈተናዎችን እይ`,
+      masteryTitle: 'የትምህርት ብቃት',
+      masteryBody: 'በተላኩ ፈተናዎች ላይ ያለ አማካይ ውጤት።',
+      masteryEmpty: 'ዝርዝር ትንተና ለማየት በሂደት ላይ ያለ ፈተና ያስገቡ።',
+      attemptSingular: 'ሙከራ',
+      attemptPlural: 'ሙከራዎች',
+      bestLabel: 'ከፍተኛ',
+      focusTitle: 'ትኩረት የሚያስፈልጋቸው',
+      focusBody: (s) => `አማካይዎን ከ 70% በላይ ለማድረስ በ ${s} ላይ ተጨማሪ ይለማመዱ።`,
+      recentTitle: 'የቅርብ ጊዜ ፈተናዎች',
+      recentBody: 'ማብራሪያ ለማየት ወይም ያልጨረሱትን ለመቀጠል ይጫኑ።',
+      colExam: 'ፈተና',
+      colGrade: 'ክፍል',
+      colStatus: 'ሁኔታ',
+      colScore: 'ውጤት',
+      colAction: 'እርምጃ',
+      statusSubmitted: 'ተልኳል',
+      statusInProgress: 'በሂደት ላይ',
+      statusExpired: 'ጊዜው አልቋል',
+      resume: 'ቀጥል',
+      review: 'ገምግም',
+    },
+    profile: {
+      adminRole: 'መምህር / አድሚን',
+      studentRole: 'ተማሪ',
+      title: 'የመለያ ቅንብሮች',
+      signOut: 'ውጣ',
+      personalDetails: 'የግል መረጃ',
+      targetGrade: 'የፈተና ክፍል',
+      saveChanges: 'ለውጦችን አስቀምጥ',
+      saving: 'በማስቀመጥ ላይ...',
+      updatedMsg: 'መገለጫዎ ተዘምኗል።',
+      instructorTitle: 'የመምህር ፈተና ማተሚያ',
+      instructorClaimDesc:
+        'የመጀመሪያ ዝግጅት፦ አዳዲስ የልምምድ ፈተናዎችን ለመጨመር የመምህር የይለፍ ኮድ (ቢያንስ 8 ፊደላት) ያዘጋጁ።',
+      instructorUnlockDesc: 'አዳዲስ ፈተናዎችን ለመጨመር የመምህር የይለፍ ኮድ ያስገቡ።',
+      setPasscodePlaceholder: 'የመምህር ኮድ ያዘጋጁ',
+      enterPasscodePlaceholder: 'የመምህር ኮድ ያስገቡ',
+      setPasscodeBtn: 'ኮድ አስቀምጥ',
+      unlockBtn: 'መሣሪያዎችን ክፈት',
+      verifying: 'በማረጋገጥ ላይ...',
+      publishTitle: 'አዲስ የልምምድ ፈተና አትም',
+      publishDesc: 'ፈተና እና የመልስ ማብራሪያዎችን በቀጥታ ወደ ካታሎጉ ያክሉ።',
+      examTitleLabel: 'የፈተና ርዕስ',
+      subjectLabel: 'ትምህርት',
+      gradeLabel: 'ክፍል',
+      minutesLabel: 'ደቂቃዎች',
+      shortDescLabel: 'አጭር መግለጫ',
+      addQuestionBtn: 'ሌላ ጥያቄ ጨምር',
+      publishBtn: 'ፈተናውን አትም',
+      publishing: 'በማተም ላይ...',
+      publishedMsg: 'አዲሱ ፈተና ወደ ካታሎጉ ታትሟል።',
+      remove: 'አስወግድ',
+      questionWord: 'ጥያቄ',
+    },
+    about: {
+      eyebrow: 'ስለ EthioExam',
+      title: 'ለኢትዮጵያ ተማሪዎች የተዘጋጀ ትኩረት ያለው ዝግጅት።',
+      body: 'EthioExam የ6ኛ ክፍል መልቀቂያ፣ የ8ኛ ክፍል ክልላዊ እና የ12ኛ ክፍል የዩኒቨርሲቲ መግቢያ ፈተናዎችን በአንድ ቦታ ያቀርባል።',
+      g6Title: 'የ6ኛ ክፍል መስመር',
+      g6Body: 'ለመጀመሪያ ብሔራዊ ፈተና በራስ መተማመንን የሚገነቡ ግልጽ የሂሳብ፣ የእንግሊዝኛ እና የሳይንስ ልምምዶች።',
+      g8Title: 'የ8ኛ ክፍል መስመር',
+      g8Body: 'የኢትዮጵያ ጂኦግራፊና ታሪክን ጨምሮ በሂሳብ፣ ሳይንስ እና እንግሊዝኛ በጊዜ ገደብ የተደገፉ ፈተናዎች።',
+      g12Title: 'የ12ኛ ክፍል መስመር',
+      g12Body: 'በሰርቨር የተረጋገጠ ቆጣሪ እና ፈተናው እስኪላክ የተደበቀ መልስ ያላቸው የዩኒቨርሲቲ መግቢያ ሞዴሎች።',
+      ctaTitle: 'የልምምድ ፈተና ለመውሰድ ዝግጁ ነዎት?',
+      ctaBody: 'ካታሎጉን ያስሱና እድገትዎን መከታተል ይጀምሩ።',
+      ctaBtn: 'ፈተናዎችን እይ',
+    },
+    gradeWord: (g) => `${g}ኛ ክፍል`,
+  },
+};
+
+export function translateSubjectName(name: string, lang: Language): string {
+  return TRANSLATIONS[lang].subjectNames[name] ?? name;
+}
+
+export function translateSubjectDescription(
+  name: string,
+  fallback: string,
+  lang: Language,
+): string {
+  return TRANSLATIONS[lang].subjectDescriptions[name] ?? fallback;
+}
+
+export function toggleLanguage(current: Language): Language {
+  return current === 'en' ? 'am' : 'en';
+}
+
+export function getTranslatedScoreBand(
+  score: number,
+  lang: Language,
+): string {
+  const t = TRANSLATIONS[lang].result;
+  if (score >= 75) return t.standingStrong;
+  if (score >= 50) return t.standingDeveloping;
+  return t.standingNeedsReview;
+}

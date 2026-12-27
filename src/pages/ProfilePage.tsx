@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LogOut, Plus, Trash2 } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
+import { translateSubjectName } from '../i18n/translations';
 import {
   claimInstructorAccess,
   createExam,
@@ -37,6 +39,7 @@ export function ProfilePage({
   onExamCreated,
   onSignOut,
 }: ProfilePageProps) {
+  const { lang, t } = useLanguage();
   const [fullName, setFullName] = useState(user.fullName);
   const [phone, setPhone] = useState(user.phone);
   const [grade, setGrade] = useState<GradeLevel>(user.grade);
@@ -76,7 +79,7 @@ export function ProfilePage({
     try {
       const res = await updateProfile({ fullName: fullName.trim(), phone: phone.trim(), grade });
       onUserUpdated(res.user);
-      setProfileMsg('Profile updated.');
+      setProfileMsg(t.profile.updatedMsg);
     } catch (err) {
       setProfileErr(err instanceof Error ? err.message : 'Could not update profile.');
     } finally {
@@ -89,7 +92,7 @@ export function ProfilePage({
     setClaimMsg('');
     setClaimErr('');
     if (passcode.length < 8) {
-      setClaimErr('Passcode must be at least 8 characters.');
+      setClaimErr(t.auth.minChars);
       return;
     }
     setClaiming(true);
@@ -121,7 +124,7 @@ export function ProfilePage({
         durationMinutes: examDuration,
         questions: draftQuestions,
       });
-      setExamMsg('New mock exam published to the catalog.');
+      setExamMsg(t.profile.publishedMsg);
       setExamTitle('');
       setExamDesc('');
       setDraftQuestions([emptyQuestion()]);
@@ -140,10 +143,11 @@ export function ProfilePage({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#dde2d9] pb-6">
         <div>
           <p className="text-sm font-medium text-[#15623a] mb-1">
-            @{user.username} · {user.role === 'admin' ? 'Instructor / Admin' : 'Student'}
+            @{user.username} ·{' '}
+            {user.role === 'admin' ? t.profile.adminRole : t.profile.studentRole}
           </p>
           <h1 className="font-display text-3xl md:text-4xl font-bold text-[#16201a]">
-            Account Settings
+            {t.profile.title}
           </h1>
         </div>
         <button
@@ -152,13 +156,15 @@ export function ProfilePage({
           className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[#b42318] bg-white border border-[#e7c4c2] rounded-md hover:bg-[#fdeceb] cursor-pointer self-start sm:self-auto"
         >
           <LogOut className="w-4 h-4" />
-          Sign Out
+          {t.profile.signOut}
         </button>
       </div>
 
       {/* Profile Editor */}
       <section className="bg-white border border-[#dde2d9] rounded-xl p-6 sm:p-8">
-        <h2 className="font-display text-2xl font-bold text-[#16201a]">Personal Details</h2>
+        <h2 className="font-display text-2xl font-bold text-[#16201a]">
+          {t.profile.personalDetails}
+        </h2>
         <p className="text-sm text-[#4b5850] mt-1">{user.email}</p>
 
         <form onSubmit={handleSaveProfile} className="mt-6 space-y-4 max-w-lg">
@@ -167,7 +173,7 @@ export function ProfilePage({
               htmlFor="prof-fullname"
               className="block text-sm font-medium text-[#16201a] mb-1.5"
             >
-              Full Name
+              {t.auth.fullName}
             </label>
             <input
               id="prof-fullname"
@@ -184,7 +190,7 @@ export function ProfilePage({
                 htmlFor="prof-phone"
                 className="block text-sm font-medium text-[#16201a] mb-1.5"
               >
-                Phone Number
+                {t.auth.phone}
               </label>
               <input
                 id="prof-phone"
@@ -201,7 +207,7 @@ export function ProfilePage({
                 htmlFor="prof-grade"
                 className="block text-sm font-medium text-[#16201a] mb-1.5"
               >
-                Target Grade
+                {t.profile.targetGrade}
               </label>
               <select
                 id="prof-grade"
@@ -209,9 +215,9 @@ export function ProfilePage({
                 onChange={(e) => setGrade(Number(e.target.value) as GradeLevel)}
                 className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#cfd6cc] rounded-md focus:border-[#15623a] focus:outline-none"
               >
-                <option value={6}>Grade 6</option>
-                <option value={8}>Grade 8</option>
-                <option value={12}>Grade 12</option>
+                <option value={6}>{t.gradeWord(6)}</option>
+                <option value={8}>{t.gradeWord(8)}</option>
+                <option value={12}>{t.gradeWord(12)}</option>
               </select>
             </div>
           </div>
@@ -230,7 +236,7 @@ export function ProfilePage({
             disabled={savingProfile}
             className="px-5 py-2.5 text-sm font-semibold text-white bg-[#15623a] rounded-md hover:bg-[#0f4b2c] disabled:opacity-60 cursor-pointer"
           >
-            {savingProfile ? 'Saving...' : 'Save Changes'}
+            {savingProfile ? t.profile.saving : t.profile.saveChanges}
           </button>
         </form>
       </section>
@@ -239,12 +245,10 @@ export function ProfilePage({
       {!isInstructor ? (
         <section className="bg-white border border-[#dde2d9] rounded-xl p-6 sm:p-8">
           <h2 className="font-display text-xl font-bold text-[#16201a]">
-            Instructor Exam Publishing
+            {t.profile.instructorTitle}
           </h2>
           <p className="text-sm text-[#4b5850] mt-1 leading-relaxed max-w-xl">
-            {needsClaim
-              ? 'First-run setup: choose an instructor passcode (minimum 8 characters) to enable creating and publishing new mock exams.'
-              : 'Enter the instructor passcode to publish new exams to the student catalog.'}
+            {needsClaim ? t.profile.instructorClaimDesc : t.profile.instructorUnlockDesc}
           </p>
 
           <form onSubmit={handleClaimAdmin} className="mt-5 flex flex-col sm:flex-row gap-3 max-w-md">
@@ -256,7 +260,9 @@ export function ProfilePage({
               type="password"
               value={passcode}
               onChange={(e) => setPasscode(e.target.value)}
-              placeholder={needsClaim ? 'Set instructor passcode' : 'Enter instructor passcode'}
+              placeholder={
+                needsClaim ? t.profile.setPasscodePlaceholder : t.profile.enterPasscodePlaceholder
+              }
               className="flex-1 px-3.5 py-2 text-sm bg-white border border-[#cfd6cc] rounded-md focus:border-[#15623a] focus:outline-none"
             />
             <button
@@ -265,10 +271,10 @@ export function ProfilePage({
               className="px-4 py-2 text-sm font-semibold text-[#16201a] bg-[#eff2ec] border border-[#cfd6cc] rounded-md hover:border-[#15623a] whitespace-nowrap shrink-0 cursor-pointer"
             >
               {claiming
-                ? 'Verifying...'
+                ? t.profile.verifying
                 : needsClaim
-                  ? 'Set Passcode'
-                  : 'Unlock Tools'}
+                  ? t.profile.setPasscodeBtn
+                  : t.profile.unlockBtn}
             </button>
           </form>
           {claimErr && <p role="alert" className="text-sm text-[#b42318] mt-2">{claimErr}</p>}
@@ -277,11 +283,9 @@ export function ProfilePage({
       ) : (
         <section className="bg-white border border-[#dde2d9] rounded-xl p-6 sm:p-8">
           <h2 className="font-display text-2xl font-bold text-[#16201a]">
-            Publish New Mock Exam
+            {t.profile.publishTitle}
           </h2>
-          <p className="text-sm text-[#4b5850] mt-1">
-            Add a timed practice paper and answer key explanations straight to the catalog.
-          </p>
+          <p className="text-sm text-[#4b5850] mt-1">{t.profile.publishDesc}</p>
 
           <form onSubmit={handlePublishExam} className="mt-6 space-y-5">
             <div className="grid sm:grid-cols-2 gap-4">
@@ -290,14 +294,13 @@ export function ProfilePage({
                   htmlFor="new-exam-title"
                   className="block text-sm font-medium text-[#16201a] mb-1.5"
                 >
-                  Exam Title
+                  {t.profile.examTitleLabel}
                 </label>
                 <input
                   id="new-exam-title"
                   type="text"
                   value={examTitle}
                   onChange={(e) => setExamTitle(e.target.value)}
-                  placeholder="Grade 12 Chemistry Acid-Base Drill"
                   className="w-full px-3.5 py-2.5 text-sm border border-[#cfd6cc] rounded-md focus:border-[#15623a] focus:outline-none"
                 />
               </div>
@@ -307,7 +310,7 @@ export function ProfilePage({
                   htmlFor="new-exam-subject"
                   className="block text-sm font-medium text-[#16201a] mb-1.5"
                 >
-                  Subject
+                  {t.profile.subjectLabel}
                 </label>
                 <select
                   id="new-exam-subject"
@@ -317,7 +320,7 @@ export function ProfilePage({
                 >
                   {subjects.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.name}
+                      {translateSubjectName(s.name, lang)}
                     </option>
                   ))}
                 </select>
@@ -329,7 +332,7 @@ export function ProfilePage({
                     htmlFor="new-exam-grade"
                     className="block text-sm font-medium text-[#16201a] mb-1.5"
                   >
-                    Grade
+                    {t.profile.gradeLabel}
                   </label>
                   <select
                     id="new-exam-grade"
@@ -337,9 +340,9 @@ export function ProfilePage({
                     onChange={(e) => setExamGrade(Number(e.target.value) as GradeLevel)}
                     className="w-full px-3.5 py-2.5 text-sm border border-[#cfd6cc] rounded-md focus:border-[#15623a] focus:outline-none"
                   >
-                    <option value={6}>Grade 6</option>
-                    <option value={8}>Grade 8</option>
-                    <option value={12}>Grade 12</option>
+                    <option value={6}>{t.gradeWord(6)}</option>
+                    <option value={8}>{t.gradeWord(8)}</option>
+                    <option value={12}>{t.gradeWord(12)}</option>
                   </select>
                 </div>
                 <div>
@@ -347,7 +350,7 @@ export function ProfilePage({
                     htmlFor="new-exam-duration"
                     className="block text-sm font-medium text-[#16201a] mb-1.5"
                   >
-                    Minutes
+                    {t.profile.minutesLabel}
                   </label>
                   <input
                     id="new-exam-duration"
@@ -366,14 +369,13 @@ export function ProfilePage({
                   htmlFor="new-exam-desc"
                   className="block text-sm font-medium text-[#16201a] mb-1.5"
                 >
-                  Short Description
+                  {t.profile.shortDescLabel}
                 </label>
                 <input
                   id="new-exam-desc"
                   type="text"
                   value={examDesc}
                   onChange={(e) => setExamDesc(e.target.value)}
-                  placeholder="Key topics covered in this practice paper"
                   className="w-full px-3.5 py-2.5 text-sm border border-[#cfd6cc] rounded-md focus:border-[#15623a] focus:outline-none"
                 />
               </div>
@@ -384,7 +386,7 @@ export function ProfilePage({
                 <div key={qIdx} className="p-4 bg-[#f7f8f5] rounded-lg space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-[#16201a]">
-                      Question {qIdx + 1}
+                      {t.profile.questionWord} {qIdx + 1}
                     </span>
                     {draftQuestions.length > 1 && (
                       <button
@@ -395,7 +397,7 @@ export function ProfilePage({
                         aria-label={`Remove question ${qIdx + 1}`}
                         className="text-xs text-[#b42318] inline-flex items-center gap-1 cursor-pointer"
                       >
-                        <Trash2 className="w-3.5 h-3.5" /> Remove
+                        <Trash2 className="w-3.5 h-3.5" /> {t.profile.remove}
                       </button>
                     )}
                   </div>
@@ -409,7 +411,6 @@ export function ProfilePage({
                         ),
                       )
                     }
-                    placeholder="Enter question prompt"
                     className="w-full px-3 py-2 text-sm bg-white border border-[#cfd6cc] rounded-md focus:border-[#15623a] focus:outline-none"
                   />
                   <div className="grid sm:grid-cols-2 gap-2.5">
@@ -446,7 +447,7 @@ export function ProfilePage({
                               }),
                             )
                           }
-                          placeholder={`Option ${String.fromCharCode(65 + cIdx)}`}
+                          placeholder={`${String.fromCharCode(65 + cIdx)}`}
                           className="flex-1 px-3 py-1.5 text-sm bg-white border border-[#cfd6cc] rounded-md focus:border-[#15623a] focus:outline-none"
                         />
                       </div>
@@ -462,7 +463,7 @@ export function ProfilePage({
                         ),
                       )
                     }
-                    placeholder="Explanation shown after submission (optional)"
+                    placeholder={t.result.explanation}
                     className="w-full px-3 py-2 text-sm bg-white border border-[#cfd6cc] rounded-md focus:border-[#15623a] focus:outline-none"
                   />
                 </div>
@@ -474,7 +475,7 @@ export function ProfilePage({
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#15623a] hover:underline cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
-                Add Another Question
+                {t.profile.addQuestionBtn}
               </button>
             </div>
 
@@ -486,7 +487,7 @@ export function ProfilePage({
               disabled={publishing}
               className="px-6 py-2.5 text-sm font-semibold text-white bg-[#15623a] rounded-md hover:bg-[#0f4b2c] disabled:opacity-60 cursor-pointer"
             >
-              {publishing ? 'Publishing...' : 'Publish Mock Exam'}
+              {publishing ? t.profile.publishing : t.profile.publishBtn}
             </button>
           </form>
         </section>

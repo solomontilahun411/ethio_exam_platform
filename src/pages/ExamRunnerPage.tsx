@@ -7,6 +7,8 @@ import {
   Clock,
   Flag,
 } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
+import { translateSubjectName } from '../i18n/translations';
 import { fetchAttempt, saveAttemptAnswer, submitAttempt } from '../lib/api';
 import {
   formatDuration,
@@ -27,6 +29,7 @@ export function ExamRunnerPage({
   onFinished,
   onExit,
 }: ExamRunnerPageProps) {
+  const { lang, t } = useLanguage();
   const [data, setData] = useState<ActiveAttemptPayload | null>(null);
   const [answersMap, setAnswersMap] = useState<Record<number, number>>({});
   const [flagged, setFlagged] = useState<Record<number, boolean>>({});
@@ -137,7 +140,7 @@ export function ExamRunnerPage({
   if (loading) {
     return (
       <main className="max-w-5xl mx-auto px-6 py-20 text-center text-sm text-[#4b5850]">
-        Preparing your timed exam paper...
+        {t.runner.loading}
       </main>
     );
   }
@@ -145,14 +148,16 @@ export function ExamRunnerPage({
   if (!data) {
     return (
       <main className="max-w-xl mx-auto px-6 py-20 text-center">
-        <h1 className="font-display text-2xl font-bold text-[#16201a]">Exam unavailable</h1>
-        <p className="text-sm text-[#4b5850] mt-2">{error || 'This attempt could not be opened.'}</p>
+        <h1 className="font-display text-2xl font-bold text-[#16201a]">
+          {t.runner.unavailableTitle}
+        </h1>
+        <p className="text-sm text-[#4b5850] mt-2">{error || t.runner.unavailableTitle}</p>
         <button
           type="button"
           onClick={onExit}
           className="mt-6 px-5 py-2.5 text-sm font-semibold text-white bg-[#15623a] rounded-md cursor-pointer"
         >
-          Back to Exams
+          {t.runner.backToExams}
         </button>
       </main>
     );
@@ -171,7 +176,8 @@ export function ExamRunnerPage({
       <div className="bg-white border border-[#dde2d9] rounded-xl px-5 py-4 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <p className="text-xs text-[#66736b]">
-            Grade {data.exam.grade} · {data.exam.subjectName} · {data.exam.year}
+            {t.gradeWord(data.exam.grade)} ·{' '}
+            {translateSubjectName(data.exam.subjectName, lang)} · {data.exam.year}
           </p>
           <h1 className="font-display text-xl md:text-2xl font-bold text-[#16201a] mt-0.5">
             {data.exam.title}
@@ -181,7 +187,7 @@ export function ExamRunnerPage({
         <div className="flex flex-wrap items-center gap-5">
           <div className="text-sm tabular-nums text-[#4b5850]">
             <span className="font-semibold text-[#16201a]">{answeredCount}</span> /{' '}
-            {questions.length} answered
+            {questions.length} {t.runner.answeredSuffix}
           </div>
 
           <div
@@ -198,7 +204,7 @@ export function ExamRunnerPage({
               <Clock className="w-4 h-4 text-[#15623a]" aria-hidden="true" />
             )}
             <span>{formatDuration(remainingSeconds)}</span>
-            {isTimeLow && <span className="font-sans text-xs">Time low</span>}
+            {isTimeLow && <span className="font-sans text-xs">{t.runner.timeLow}</span>}
           </div>
 
           <button
@@ -207,7 +213,7 @@ export function ExamRunnerPage({
             disabled={submitting}
             className="px-4 py-2 text-sm font-semibold text-white bg-[#15623a] rounded-md hover:bg-[#0f4b2c] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
           >
-            Submit Exam
+            {t.runner.submitExam}
           </button>
         </div>
       </div>
@@ -229,15 +235,15 @@ export function ExamRunnerPage({
         >
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#eff2ec]">
             <p className="text-sm font-semibold text-[#16201a] font-mono tabular-nums">
-              Question {currentIndex + 1} of {questions.length}
+              {t.runner.questionOf(currentIndex + 1, questions.length)}
             </p>
             <div className="flex items-center gap-4">
               {saveState === 'saving' && (
-                <span className="text-xs text-[#66736b]">Saving...</span>
+                <span className="text-xs text-[#66736b]">{t.runner.saving}</span>
               )}
               {saveState === 'saved' && (
                 <span className="inline-flex items-center gap-1 text-xs font-medium text-[#15623a]">
-                  <Check className="w-3.5 h-3.5" /> Saved
+                  <Check className="w-3.5 h-3.5" /> {t.runner.saved}
                 </span>
               )}
               <button
@@ -251,7 +257,7 @@ export function ExamRunnerPage({
                 }`}
               >
                 <Flag className="w-3.5 h-3.5" />
-                {flagged[activeQuestion.id] ? 'Flagged' : 'Flag for review'}
+                {flagged[activeQuestion.id] ? t.runner.flagged : t.runner.flagForReview}
               </button>
             </div>
           </div>
@@ -305,7 +311,7 @@ export function ExamRunnerPage({
               className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-[#16201a] bg-white border border-[#cfd6cc] rounded-md hover:border-[#16201a] disabled:opacity-40 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
-              Previous
+              {t.runner.previous}
             </button>
 
             {currentIndex < questions.length - 1 ? (
@@ -314,7 +320,7 @@ export function ExamRunnerPage({
                 onClick={() => setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))}
                 className="inline-flex items-center gap-1.5 px-5 py-2 text-sm font-semibold text-white bg-[#15623a] rounded-md hover:bg-[#0f4b2c] cursor-pointer"
               >
-                Next Question
+                {t.runner.nextQuestion}
                 <ArrowRight className="w-4 h-4" />
               </button>
             ) : (
@@ -323,7 +329,7 @@ export function ExamRunnerPage({
                 onClick={() => setConfirmOpen(true)}
                 className="inline-flex items-center gap-1.5 px-5 py-2 text-sm font-semibold text-white bg-[#15623a] rounded-md hover:bg-[#0f4b2c] cursor-pointer"
               >
-                Review & Submit
+                {t.runner.reviewAndSubmit}
                 <ArrowRight className="w-4 h-4" />
               </button>
             )}
@@ -332,10 +338,13 @@ export function ExamRunnerPage({
 
         {/* Right: Question Palette */}
         <aside className="lg:col-span-4 bg-white border border-[#dde2d9] rounded-xl p-6">
-          <h2 className="font-display text-lg font-bold text-[#16201a]">Question Navigator</h2>
+          <h2 className="font-display text-lg font-bold text-[#16201a]">
+            {t.runner.navigatorTitle}
+          </h2>
           <p className="text-xs text-[#66736b] mt-1 tabular-nums">
-            {answeredCount} answered · {unansweredCount} unanswered
-            {flaggedCount > 0 ? ` · ${flaggedCount} flagged` : ''}
+            {answeredCount} {t.runner.answeredWord} · {unansweredCount}{' '}
+            {t.runner.unansweredWord}
+            {flaggedCount > 0 ? ` · ${flaggedCount} ${t.runner.flaggedWord}` : ''}
           </p>
 
           <div className="mt-4 grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-4 gap-2">
@@ -386,19 +395,19 @@ export function ExamRunnerPage({
           <div className="mt-5 pt-4 border-t border-[#eff2ec] grid grid-cols-2 gap-y-2 text-xs text-[#4b5850]">
             <span className="flex items-center gap-2">
               <span className="w-3 h-3 rounded-xs bg-[#e8f2ec] border border-[#15623a]" />
-              Answered
+              {t.runner.answeredWord}
             </span>
             <span className="flex items-center gap-2">
               <span className="w-3 h-3 rounded-xs bg-white border border-[#cfd6cc]" />
-              Unanswered
+              {t.runner.unansweredWord}
             </span>
             <span className="flex items-center gap-2">
               <span className="w-3 h-3 rounded-xs bg-[#fdf5e4] border border-[#d9a238]" />
-              Flagged
+              {t.runner.flaggedWord}
             </span>
             <span className="flex items-center gap-2">
               <span className="w-3 h-3 rounded-xs bg-white border border-[#16201a] ring-1 ring-[#16201a]" />
-              Current
+              {t.runner.currentWord}
             </span>
           </div>
 
@@ -407,7 +416,7 @@ export function ExamRunnerPage({
             onClick={onExit}
             className="mt-6 w-full py-2 text-xs font-semibold text-[#4b5850] border border-[#cfd6cc] rounded-md hover:border-[#16201a] hover:text-[#16201a] cursor-pointer"
           >
-            Save & Return Later
+            {t.runner.saveReturnLater}
           </button>
         </aside>
       </div>
@@ -425,14 +434,11 @@ export function ExamRunnerPage({
               id="submit-dialog-title"
               className="font-display text-2xl font-bold text-[#16201a]"
             >
-              Submit this examination?
+              {t.runner.dialogTitle}
             </h2>
             <p className="text-sm text-[#4b5850] mt-2 leading-relaxed tabular-nums">
-              You have answered <strong>{answeredCount}</strong> of{' '}
-              <strong>{questions.length}</strong> questions.
-              {unansweredCount > 0
-                ? ` ${unansweredCount} question${unansweredCount === 1 ? '' : 's'} remain unanswered and will be marked incorrect.`
-                : ' All questions have a saved answer.'}
+              {answeredCount} / {questions.length} {t.runner.answeredSuffix}.{' '}
+              {unansweredCount > 0 ? `${unansweredCount} ${t.runner.unansweredWord}.` : ''}
             </p>
             <div className="mt-6 flex justify-end gap-3">
               <button
@@ -440,7 +446,7 @@ export function ExamRunnerPage({
                 onClick={() => setConfirmOpen(false)}
                 className="px-4 py-2 text-sm font-semibold text-[#16201a] border border-[#cfd6cc] rounded-md hover:bg-[#f7f8f5] cursor-pointer"
               >
-                Continue Exam
+                {t.runner.dialogContinue}
               </button>
               <button
                 type="button"
@@ -448,7 +454,7 @@ export function ExamRunnerPage({
                 onClick={handleFinalSubmit}
                 className="px-5 py-2 text-sm font-semibold text-white bg-[#15623a] rounded-md hover:bg-[#0f4b2c] disabled:opacity-60 cursor-pointer"
               >
-                {submitting ? 'Submitting...' : 'Confirm & Submit'}
+                {submitting ? t.runner.submitting : t.runner.dialogConfirm}
               </button>
             </div>
           </div>
