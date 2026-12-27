@@ -83,6 +83,8 @@ export interface TranslationDict {
     resumeBtn: string;
     allGrades: string;
     allSubjects: string;
+    allYears: string;
+    yearSuffix: string;
     searchPlaceholder: string;
     loading: string;
     emptyTitle: string;
@@ -264,6 +266,80 @@ export interface TranslationDict {
     ctaBody: string;
     ctaBtn: string;
   };
+  admin: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    backToProfile: string;
+    openPanelBtn: string;
+    tabManage: string;
+    tabCreate: string;
+    tabImport: string;
+    tabAnalytics: string;
+    searchExams: string;
+    colExam: string;
+    colSubject: string;
+    colYear: string;
+    colQuestions: string;
+    colAttempts: string;
+    colAvgScore: string;
+    colPassRate: string;
+    colActions: string;
+    editBtn: string;
+    deleteBtn: string;
+    confirmDeleteTitle: string;
+    confirmDeleteBody: (title: string) => string;
+    cancelBtn: string;
+    confirmDeleteBtn: string;
+    deletingBtn: string;
+    deletedMsg: string;
+    editExamTitle: string;
+    saveExamBtn: string;
+    savingExamBtn: string;
+    savedExamMsg: string;
+    yearFieldLabel: string;
+    importTitle: string;
+    importDesc: string;
+    importTargetLabel: string;
+    importTargetExisting: string;
+    importTargetNew: string;
+    selectExamLabel: string;
+    uploadFileLabel: string;
+    uploadHint: string;
+    pasteLabel: string;
+    pastePlaceholder: string;
+    parsePasteBtn: string;
+    downloadCsvTemplate: string;
+    downloadJsonTemplate: string;
+    downloadXlsxTemplate: string;
+    previewTitle: (count: number) => string;
+    errorsTitle: (count: number) => string;
+    rowLabel: string;
+    choiceCountLabel: string;
+    correctAnswerLabel: string;
+    importSubmitBtn: (count: number) => string;
+    importingBtn: string;
+    importSuccessExisting: (count: number, title: string) => string;
+    importSuccessNew: (count: number, title: string) => string;
+    kpiStudents: string;
+    kpiSubmissions: string;
+    kpiAvgScore: string;
+    kpiPassRate: string;
+    examPerfTitle: string;
+    studentPerfTitle: string;
+    recentSubTitle: string;
+    colStudent: string;
+    colGrade: string;
+    colBestScore: string;
+    colWeakSubjects: string;
+    colLastActivity: string;
+    colScore: string;
+    colStatus: string;
+    noStudentsYet: string;
+    noSubmissionsYet: string;
+    noneLabel: string;
+    loadingAdmin: string;
+  };
   gradeWord: (grade: GradeLevel) => string;
 }
 
@@ -375,6 +451,11 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       English: 'English',
       'General Science': 'General Science',
       'Social Studies': 'Social Studies',
+      History: 'History',
+      Geography: 'Geography',
+      Economics: 'Economics',
+      Civics: 'Civics',
+      'Aptitude (SAT)': 'Aptitude (SAT)',
     },
     subjectDescriptions: {
       Mathematics:
@@ -391,19 +472,31 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
         'Integrated life, physical, and earth sciences designed for Grade 6 primary and Grade 8 regional examinations.',
       'Social Studies':
         'Ethiopian geography, East African history, civic responsibility, and sustainable resource stewardship.',
+      History:
+        'Ancient Ethiopian civilizations, medieval kingdoms, modern state formation, African liberation, and world history.',
+      Geography:
+        'Physical landforms, Ethiopian climate and drainage basins, population dynamics, map reading, and natural resources.',
+      Economics:
+        'Microeconomics, market equilibrium, GDP and inflation, monetary policy, and Ethiopian economic development.',
+      Civics:
+        'Constitutional principles, democracy, rule of law, human rights, federal governance, and active citizenship.',
+      'Aptitude (SAT)':
+        'Verbal analogies, logical reasoning, quantitative comparisons, data interpretation, and analytical problem solving.',
     },
     exams: {
       eyebrow: 'Mock Examination Catalog',
-      title: 'Practice exams by grade and subject',
+      title: 'Practice exams by grade, subject, and year',
       body: 'Every paper uses a countdown timer, autosaves your answers, and unlocks detailed explanations after submission.',
       resumeTitle: (t) => `You have an exam in progress: ${t}`,
       resumeBtn: 'Resume Attempt',
       allGrades: 'All Grades',
       allSubjects: 'All Subjects',
-      searchPlaceholder: 'Search title or topic...',
+      allYears: 'All Years',
+      yearSuffix: 'E.C.',
+      searchPlaceholder: 'Search title, subject, or year...',
       loading: 'Loading mock exams...',
       emptyTitle: 'No matching exams found',
-      emptyBody: 'Try clearing your search query or choosing a different grade or subject.',
+      emptyBody: 'Try clearing your search query or choosing a different grade, subject, or year.',
       resetFilters: 'Reset Filters',
       minutesUnit: 'min',
       questionsUnit: 'questions',
@@ -594,6 +687,84 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
         'Browse the mock exam catalog and start tracking your progress across subjects.',
       ctaBtn: 'Browse Mock Exams',
     },
+    admin: {
+      eyebrow: 'Instructor Administration',
+      title: 'Exam & Performance Panel',
+      subtitle:
+        'Edit or delete exams and questions, bulk import papers from Excel/CSV/JSON, and review student performance.',
+      backToProfile: 'Account Settings',
+      openPanelBtn: 'Open Full Admin Panel',
+      tabManage: 'Manage Exams',
+      tabCreate: 'Create Exam',
+      tabImport: 'Bulk Import',
+      tabAnalytics: 'Student Performance',
+      searchExams: 'Search exams by title, subject, or year...',
+      colExam: 'Exam',
+      colSubject: 'Subject',
+      colYear: 'Year',
+      colQuestions: 'Questions',
+      colAttempts: 'Attempts',
+      colAvgScore: 'Avg Score',
+      colPassRate: 'Pass Rate',
+      colActions: 'Actions',
+      editBtn: 'Edit',
+      deleteBtn: 'Delete',
+      confirmDeleteTitle: 'Delete this exam?',
+      confirmDeleteBody: (title) =>
+        `Deleting "${title}" will permanently remove all its questions and associated attempts.`,
+      cancelBtn: 'Cancel',
+      confirmDeleteBtn: 'Confirm Delete',
+      deletingBtn: 'Deleting...',
+      deletedMsg: 'Exam deleted from the catalog.',
+      editExamTitle: 'Edit Exam & Questions',
+      saveExamBtn: 'Save Changes',
+      savingExamBtn: 'Saving...',
+      savedExamMsg: 'Exam and questions updated successfully.',
+      yearFieldLabel: 'Year (E.C.)',
+      importTitle: 'Bulk Import Questions (Excel / CSV / JSON)',
+      importDesc:
+        'Upload an .xlsx, .xls, .csv, or .json file—or paste rows below—to preview and validate questions before importing.',
+      importTargetLabel: 'Destination',
+      importTargetExisting: 'Add to existing exam',
+      importTargetNew: 'Create new exam',
+      selectExamLabel: 'Target Exam',
+      uploadFileLabel: 'Choose File (.xlsx, .csv, .json)',
+      uploadHint: 'Columns: question, optionA, optionB, optionC, optionD, correct (A–D), explanation',
+      pasteLabel: 'Or paste CSV / JSON content',
+      pastePlaceholder:
+        'question,optionA,optionB,optionC,optionD,correct,explanation\n"What is 2 + 2?",2,3,4,5,C,"Basic addition."',
+      parsePasteBtn: 'Validate & Preview',
+      downloadCsvTemplate: 'Sample CSV',
+      downloadJsonTemplate: 'Sample JSON',
+      downloadXlsxTemplate: 'Sample Excel',
+      previewTitle: (count) => `Ready to import (${count})`,
+      errorsTitle: (count) => `Rows skipped due to errors (${count})`,
+      rowLabel: 'Row',
+      choiceCountLabel: 'Choices',
+      correctAnswerLabel: 'Correct',
+      importSubmitBtn: (count) => `Import ${count} Questions`,
+      importingBtn: 'Importing...',
+      importSuccessExisting: (count, title) => `Added ${count} questions to "${title}".`,
+      importSuccessNew: (count, title) => `Created "${title}" with ${count} questions.`,
+      kpiStudents: 'Registered Students',
+      kpiSubmissions: 'Submitted Attempts',
+      kpiAvgScore: 'Platform Average',
+      kpiPassRate: 'Pass Rate (≥50%)',
+      examPerfTitle: 'Performance by Exam',
+      studentPerfTitle: 'Student Performance',
+      recentSubTitle: 'Recent Submissions',
+      colStudent: 'Student',
+      colGrade: 'Grade',
+      colBestScore: 'Best',
+      colWeakSubjects: 'Needs Focus',
+      colLastActivity: 'Last Active',
+      colScore: 'Score',
+      colStatus: 'Status',
+      noStudentsYet: 'No registered student accounts yet.',
+      noSubmissionsYet: 'No submitted attempts recorded yet.',
+      noneLabel: 'None',
+      loadingAdmin: 'Loading instructor panel data...',
+    },
     gradeWord: (g) => `Grade ${g}`,
   },
 
@@ -699,6 +870,11 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       English: 'እንግሊዝኛ',
       'General Science': 'አጠቃላይ ሳይንስ',
       'Social Studies': 'ማህበራዊ ጥናት',
+      History: 'ታሪክ',
+      Geography: 'ጂኦግራፊ',
+      Economics: 'ኢኮኖሚክስ',
+      Civics: 'ሥነ-ዜጋና ሥነ-ምግባር',
+      'Aptitude (SAT)': 'የብቃት ፈተና (SAT)',
     },
     subjectDescriptions: {
       Mathematics: 'አልጀብራ፣ ጂኦሜትሪ፣ ትሪጎኖሜትሪ፣ ካልኩለስ እና የቁጥር ችግር መፍታት።',
@@ -708,19 +884,26 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       English: 'የንባብ ግንዛቤ፣ ሰዋስው፣ ቃላት እና የአጻጻፍ ክህሎቶች።',
       'General Science': 'ለ6ኛ እና 8ኛ ክፍል የተዋሃደ የሕይወት፣ አካላዊ እና የምድር ሳይንስ።',
       'Social Studies': 'የኢትዮጵያ ጂኦግራፊ፣ ታሪክ፣ ሥነ-ዜጋ እና የተፈጥሮ ሀብት ጥበቃ።',
+      History: 'የኢትዮጵያ ጥንታዊና ዘመናዊ ታሪክ፣ አድዋ፣ የአፍሪካ ነፃነት እና የዓለም ታሪክ።',
+      Geography: 'የኢትዮጵያ መልክዓ ምድር፣ ወንዞች፣ የአየር ንብረት፣ ሕዝብ እና ካርታ ንባብ።',
+      Economics: 'አቅርቦትና ፍላጎት፣ ኢላስቲሲቲ፣ የሀገር ውስጥ ምርት (GDP)፣ የዋጋ ግሽበት እና ፖሊሲ።',
+      Civics: 'የሕግ የበላይነት፣ ሕገ መንግሥት፣ ዴሞክራሲ፣ ሰብዓዊ መብቶች እና ኃላፊነት።',
+      'Aptitude (SAT)': 'የቃላት ንጽጽር፣ ሎጂካዊ አስተሳሰብ፣ የቁጥር ቅደም ተከተል እና ትንታኔ።',
     },
     exams: {
       eyebrow: 'የልምምድ ፈተናዎች ካታሎግ',
-      title: 'ፈተናዎችን በክፍል እና በትምህርት ይምረጡ',
+      title: 'ፈተናዎችን በክፍል፣ በትምህርት እና በዓመት ይምረጡ',
       body: 'እያንዳንዱ ፈተና ቆጣሪ ሰዓት፣ ራስ-ሰር መልስ ማስቀመጫ እና ከማስገባት በኋላ ዝርዝር ማብራሪያ አለው።',
       resumeTitle: (t) => `በሂደት ላይ ያለ ፈተና አለዎት፦ ${t}`,
       resumeBtn: 'ፈተናውን ቀጥል',
       allGrades: 'ሁሉም ክፍሎች',
       allSubjects: 'ሁሉም ትምህርቶች',
-      searchPlaceholder: 'በርዕስ ወይም ርዕሰ ጉዳይ ፈልግ...',
+      allYears: 'ሁሉም ዓመታት',
+      yearSuffix: 'ዓ.ም.',
+      searchPlaceholder: 'በርዕስ፣ ትምህርት ወይም ዓመት ፈልግ...',
       loading: 'ፈተናዎች በመጫን ላይ ናቸው...',
       emptyTitle: 'ተዛማጅ ፈተና አልተገኘም',
-      emptyBody: 'ፍለጋዎን ያጽዱ ወይም ሌላ ክፍልና ትምህርት ይምረጡ።',
+      emptyBody: 'ፍለጋዎን ያጽዱ ወይም ሌላ ክፍል፣ ትምህርት እና ዓመት ይምረጡ።',
       resetFilters: 'ማጣሪያዎችን አጽዳ',
       minutesUnit: 'ደቂቃ',
       questionsUnit: 'ጥያቄዎች',
@@ -900,6 +1083,84 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       ctaTitle: 'የልምምድ ፈተና ለመውሰድ ዝግጁ ነዎት?',
       ctaBody: 'ካታሎጉን ያስሱና እድገትዎን መከታተል ይጀምሩ።',
       ctaBtn: 'ፈተናዎችን እይ',
+    },
+    admin: {
+      eyebrow: 'የመምህር አስተዳደር',
+      title: 'የፈተናና አፈጻጸም ፓናል',
+      subtitle:
+        'ፈተናዎችንና ጥያቄዎችን ያስተካክሉ ወይም ያጥፉ፣ በExcel/CSV/JSON በጅምላ ይጫኑ እንዲሁም የተማሪዎችን ውጤት ይከታተሉ።',
+      backToProfile: 'የመለያ ቅንብሮች',
+      openPanelBtn: 'ሙሉ የአድሚን ፓናል ክፈት',
+      tabManage: 'ፈተናዎችን አስተዳድር',
+      tabCreate: 'አዲስ ፈተና',
+      tabImport: 'በጅምላ መጫን',
+      tabAnalytics: 'የተማሪዎች አፈጻጸም',
+      searchExams: 'በርዕስ፣ ትምህርት ወይም ዓመት ፈልግ...',
+      colExam: 'ፈተና',
+      colSubject: 'ትምህርት',
+      colYear: 'ዓመት',
+      colQuestions: 'ጥያቄዎች',
+      colAttempts: 'ሙከራዎች',
+      colAvgScore: 'አማካይ',
+      colPassRate: 'ያለፉ',
+      colActions: 'እርምጃ',
+      editBtn: 'አስተካክል',
+      deleteBtn: 'አጥፋ',
+      confirmDeleteTitle: 'ይህን ፈተና ማጥፋት ይፈልጋሉ?',
+      confirmDeleteBody: (title) =>
+        `"${title}" ሲጠፋ ሁሉም ጥያቄዎቹና የተያያዙ ሙከራዎች በቋሚነት ይሰረዛሉ።`,
+      cancelBtn: 'ተው',
+      confirmDeleteBtn: 'አዎ አጥፋ',
+      deletingBtn: 'በማጥፋት ላይ...',
+      deletedMsg: 'ፈተናው ከካታሎጉ ተሰርዟል።',
+      editExamTitle: 'ፈተና እና ጥያቄዎችን አስተካክል',
+      saveExamBtn: 'ለውጦችን አስቀምጥ',
+      savingExamBtn: 'በማስቀመጥ ላይ...',
+      savedExamMsg: 'ፈተናው እና ጥያቄዎቹ በተሳካ ሁኔታ ተዘምነዋል።',
+      yearFieldLabel: 'ዓመት (ዓ.ም.)',
+      importTitle: 'ጥያቄዎችን በጅምላ መጫን (Excel / CSV / JSON)',
+      importDesc:
+        'የ.xlsx፣ .xls፣ .csv ወይም .json ፋይል ይጫኑ ወይም ከታች ይለጥፉ፤ ከመጫንዎ በፊት አረጋግጠው ይመልከቱ።',
+      importTargetLabel: 'መዳረሻ',
+      importTargetExisting: 'ወደ ነባር ፈተና ጨምር',
+      importTargetNew: 'አዲስ ፈተና ፍጠር',
+      selectExamLabel: 'የሚጨመርበት ፈተና',
+      uploadFileLabel: 'ፋይል ይምረጡ (.xlsx, .csv, .json)',
+      uploadHint: 'ዓምዶች፦ question, optionA, optionB, optionC, optionD, correct (A–D), explanation',
+      pasteLabel: 'ወይም የCSV / JSON ጽሑፍ ይለጥፉ',
+      pastePlaceholder:
+        'question,optionA,optionB,optionC,optionD,correct,explanation\n"2 + 2 ስንት ነው?",2,3,4,5,C,"መሠረታዊ መደመር።"',
+      parsePasteBtn: 'አረጋግጥ እና አሳይ',
+      downloadCsvTemplate: 'ናሙና CSV',
+      downloadJsonTemplate: 'ናሙና JSON',
+      downloadXlsxTemplate: 'ናሙና Excel',
+      previewTitle: (count) => `ለመጫን ዝግጁ (${count})`,
+      errorsTitle: (count) => `ስህተት የተገኘባቸው ረድፎች (${count})`,
+      rowLabel: 'ረድፍ',
+      choiceCountLabel: 'ምርጫዎች',
+      correctAnswerLabel: 'ትክክል',
+      importSubmitBtn: (count) => `${count} ጥያቄዎችን ጫን`,
+      importingBtn: 'በመጫን ላይ...',
+      importSuccessExisting: (count, title) => `${count} ጥያቄዎች ወደ "${title}" ተጨምረዋል።`,
+      importSuccessNew: (count, title) => `"${title}" ከ${count} ጥያቄዎች ጋር ተፈጥሯል።`,
+      kpiStudents: 'የተመዘገቡ ተማሪዎች',
+      kpiSubmissions: 'የተላኩ ሙከራዎች',
+      kpiAvgScore: 'አጠቃላይ አማካይ',
+      kpiPassRate: 'የማለፊያ መጠን (≥50%)',
+      examPerfTitle: 'በየፈተናው ያለ አፈጻጸም',
+      studentPerfTitle: 'የተማሪዎች አፈጻጸም',
+      recentSubTitle: 'የቅርብ ጊዜ መልሶች',
+      colStudent: 'ተማሪ',
+      colGrade: 'ክፍል',
+      colBestScore: 'ከፍተኛ',
+      colWeakSubjects: 'ትኩረት የሚሹ',
+      colLastActivity: 'የመጨረሻ እንቅስቃሴ',
+      colScore: 'ውጤት',
+      colStatus: 'ሁኔታ',
+      noStudentsYet: 'ገና የተመዘገቡ ተማሪዎች የሉም።',
+      noSubmissionsYet: 'ገና የተላኩ ፈተናዎች የሉም።',
+      noneLabel: 'የለም',
+      loadingAdmin: 'የአድሚን ፓናል መረጃዎች በመጫን ላይ...',
     },
     gradeWord: (g) => `${g}ኛ ክፍል`,
   },

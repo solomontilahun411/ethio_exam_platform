@@ -17,6 +17,12 @@ import {
   isValidGrade,
   validateExamSubmission,
   validateRegistrationInput,
+  type AdminAnalyticsData,
+  type AdminExamDetail,
+  type AdminExamPerformance,
+  type AdminExamSummary,
+  type AdminRecentSubmission,
+  type AdminStudentPerformance,
   type AttemptAnswerInput,
   type AttemptResult,
   type AttemptStatus,
@@ -60,6 +66,7 @@ interface StoredAttempt {
 }
 
 interface DatabaseState {
+  seedVersion?: number;
   nextUserId: number;
   nextExamId: number;
   nextQuestionId: number;
@@ -72,6 +79,8 @@ interface DatabaseState {
   exams: StoredExam[];
   attempts: StoredAttempt[];
 }
+
+const CURRENT_SEED_VERSION = 2;
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 const DB_PATH = path.resolve(DATA_DIR, 'db.json');
@@ -152,6 +161,7 @@ function createInitialDb(): DatabaseState {
     }
   }
   return {
+    seedVersion: CURRENT_SEED_VERSION,
     nextUserId: 1,
     nextExamId: seed.exams.length + 1,
     nextQuestionId: maxQ + 1,
@@ -164,6 +174,76 @@ function createInitialDb(): DatabaseState {
     exams: seed.exams,
     attempts: [],
   };
+}
+
+function migrateSeedIfNeeded(state: DatabaseState): boolean {
+  if ((state.seedVersion ?? 1) >= CURRENT_SEED_VERSION) {
+    return false;
+  }
+  const seed = createSeedData();
+  let changed = false;
+
+  // Add missing subjects without duplicating existing ones
+  for (const s of seed.subjects) {
+    if (
+      !state.subjects.some(
+        (existing) =>
+          existing.id === s.id || existing.name.toLowerCase() === s.name.toLowerCase(),
+      )
+    ) {
+      state.subjects.push(s);
+      changed = true;
+    }
+  }
+
+  // Update original 12 seeded exams' years/titles to Ethiopian Calendar if untouched,
+  // and append any new seed exams matching by title so sequential IDs never collide.
+  for (const seedExam of seed.exams) {
+    const existingByTitle = state.exams.find(
+      (e) => e.title.toLowerCase() === seedExam.title.toLowerCase(),
+    );
+    if (existingByTitle) {
+      continue;
+    }
+    const existingOriginal =
+      seedExam.id <= 12
+        ? state.exams.find(
+            (e) =>
+              e.id === seedExam.id &&
+              e.year === 2024 &&
+              e.subjectId === seedExam.subjectId,
+          )
+        : undefined;
+    if (existingOriginal) {
+      existingOriginal.year = seedExam.year;
+      if (!existingOriginal.title.includes('E.C.')) {
+        existingOriginal.title = seedExam.title;
+      }
+      changed = true;
+      continue;
+    }
+    const clonedQuestions = seedExam.questions.map((q) => ({
+      id: state.nextQuestionId++,
+      order: q.order,
+      text: q.text,
+      explanation: q.explanation,
+      choices: q.choices.map((c) => ({
+        id: state.nextChoiceId++,
+        text: c.text,
+        isCorrect: c.isCorrect,
+      })),
+    }));
+    const newId = state.nextExamId++;
+    state.exams.push({
+      ...seedExam,
+      id: newId,
+      questions: clonedQuestions,
+    });
+    changed = true;
+  }
+
+  state.seedVersion = CURRENT_SEED_VERSION;
+  return changed || true;
 }
 
 function loadDb(): DatabaseState {
@@ -182,6 +262,9 @@ function loadDb(): DatabaseState {
       const initial = createInitialDb();
       saveDb(initial);
       return initial;
+    }
+    if (migrateSeedIfNeeded(parsed)) {
+      saveDb(parsed);
     }
     return parsed;
   } catch {
@@ -631,6 +714,7 @@ async function startServer() {
     let list = db.exams.filter((e) => e.isActive);
     const gradeParam = req.query.grade;
     const subjectParam = req.query.subject;
+    const yearParam = req.query.year;
     const searchParam = req.query.search;
 
     if (typeof gradeParam === 'string' && gradeParam.trim() !== '') {
@@ -643,19 +727,26 @@ async function startServer() {
       const sLower = subjectParam.trim().toLowerCase();
       list = list.filter((e) => getSubjectName(e.subjectId).toLowerCase() === sLower);
     }
+    if (typeof yearParam === 'string' && yearParam.trim() !== '') {
+      const y = Number(yearParam);
+      if (Number.isInteger(y) && y > 1900 && y < 3000) {
+        list = list.filter((e) => e.year === y);
+      }
+    }
     if (typeof searchParam === 'string' && searchParam.trim() !== '') {
       const qLower = searchParam.trim().toLowerCase();
       list = list.filter(
         (e) =>
           e.title.toLowerCase().includes(qLower) ||
           e.description.toLowerCase().includes(qLower) ||
+          String(e.year).includes(qLower) ||
           getSubjectName(e.subjectId).toLowerCase().includes(qLower),
       );
     }
 
     res.json({
       exams: list
-        .sort((a, b) => b.grade - a.grade || a.title.localeCompare(b.title))
+        .sort((a, b) => b.year - a.year || b.grade - a.grade || a.title.localeCompare(b.title))
         .map(toExamSummary),
     });
   });
@@ -753,7 +844,7 @@ async function startServer() {
       title,
       subjectId,
       grade,
-      year: Number.isFinite(year) ? year : 2024,
+      year: Number.isFinite(year) && year > 1900 && year < 3000 ? Math.floor(year) : 2017,
       durationMinutes,
       isPremium: false,
       isActive: true,
@@ -765,6 +856,391 @@ async function startServer() {
     db.exams.push(newExam);
     saveDb(db);
     res.status(201).json({ exam: toExamSummary(newExam) });
+  });
+
+  // Admin: list all exams with attempt/score statistics
+  app.get('/api/admin/exams', requireTeacherOrAdmin, (_req: AuthedRequest, res: Response) => {
+    const items: AdminExamSummary[] = [...db.exams]
+      .sort((a, b) => b.year - a.year || b.grade - a.grade || a.title.localeCompare(b.title))
+      .map((exam) => {
+        const examAttempts = db.attempts.filter((a) => a.examId === exam.id);
+        const finalized = examAttempts.filter((a) => a.status === 'submitted' || a.status === 'expired');
+        const averageScore =
+          finalized.length > 0
+            ? Math.round((finalized.reduce((sum, a) => sum + a.score, 0) / finalized.length) * 10) / 10
+            : 0;
+        const passRate =
+          finalized.length > 0
+            ? Math.round((finalized.filter((a) => a.score >= 50).length / finalized.length) * 100)
+            : 0;
+        return {
+          ...toExamSummary(exam),
+          attemptsCount: examAttempts.length,
+          submittedCount: finalized.length,
+          averageScore,
+          passRate,
+        };
+      });
+    res.json({ exams: items });
+  });
+
+  // Admin: get single exam with full questions, correct answers, and explanations
+  app.get('/api/admin/exams/:id', requireTeacherOrAdmin, (req: AuthedRequest, res: Response) => {
+    const id = Number(req.params.id);
+    const exam = db.exams.find((e) => e.id === id);
+    if (!exam) {
+      res.status(404).json({ error: 'Exam not found.' });
+      return;
+    }
+    const detail: AdminExamDetail = {
+      ...toExamSummary(exam),
+      questions: [...exam.questions]
+        .sort((a, b) => a.order - b.order)
+        .map((q) => {
+          const correctIdx = Math.max(0, q.choices.findIndex((c) => c.isCorrect));
+          return {
+            id: q.id,
+            order: q.order,
+            text: q.text,
+            explanation: q.explanation,
+            choices: q.choices.map((c) => c.text),
+            correctIndex: correctIdx,
+          };
+        }),
+    };
+    res.json({ exam: detail });
+  });
+
+  // Admin: update exam metadata and full question list
+  app.put('/api/admin/exams/:id', requireTeacherOrAdmin, (req: AuthedRequest, res: Response) => {
+    const id = Number(req.params.id);
+    const exam = db.exams.find((e) => e.id === id);
+    if (!exam) {
+      res.status(404).json({ error: 'Exam not found.' });
+      return;
+    }
+
+    const body = req.body ?? {};
+    const title = String(body.title ?? exam.title).trim();
+    const description = String(body.description ?? exam.description).trim();
+    const subjectId = body.subjectId !== undefined ? Number(body.subjectId) : exam.subjectId;
+    const grade = body.grade !== undefined ? Number(body.grade) : exam.grade;
+    const year = body.year !== undefined ? Number(body.year) : exam.year;
+    const durationMinutes =
+      body.durationMinutes !== undefined ? Number(body.durationMinutes) : exam.durationMinutes;
+    const questionsRaw = Array.isArray(body.questions) ? body.questions : null;
+
+    if (title.length < 4) {
+      res.status(400).json({ error: 'Exam title must be at least 4 characters.' });
+      return;
+    }
+    if (!db.subjects.some((s) => s.id === subjectId)) {
+      res.status(400).json({ error: 'Please select a valid subject.' });
+      return;
+    }
+    if (!isValidGrade(grade)) {
+      res.status(400).json({ error: 'Grade must be 6, 8, or 12.' });
+      return;
+    }
+    if (!Number.isFinite(year) || year < 1900 || year > 3000) {
+      res.status(400).json({ error: 'Please provide a valid exam year.' });
+      return;
+    }
+    if (!Number.isFinite(durationMinutes) || durationMinutes < 5 || durationMinutes > 240) {
+      res.status(400).json({ error: 'Duration must be between 5 and 240 minutes.' });
+      return;
+    }
+
+    if (questionsRaw !== null) {
+      if (questionsRaw.length < 1) {
+        res.status(400).json({ error: 'An exam must contain at least one question.' });
+        return;
+      }
+
+      const existingMap = new Map(exam.questions.map((q) => [q.id, q]));
+      const nextQuestions = [];
+
+      for (let i = 0; i < questionsRaw.length; i++) {
+        const qRaw = questionsRaw[i] ?? {};
+        const qText = String(qRaw.text ?? '').trim();
+        const explanation = String(qRaw.explanation ?? '').trim();
+        const choicesRaw = Array.isArray(qRaw.choices) ? qRaw.choices : [];
+        const correctIndex = Number(qRaw.correctIndex);
+
+        if (qText.length < 5) {
+          res.status(400).json({ error: `Question ${i + 1} text is too short.` });
+          return;
+        }
+        if (choicesRaw.length < 2 || choicesRaw.length > 6) {
+          res.status(400).json({ error: `Question ${i + 1} must have 2 to 6 choices.` });
+          return;
+        }
+        if (
+          !Number.isInteger(correctIndex) ||
+          correctIndex < 0 ||
+          correctIndex >= choicesRaw.length
+        ) {
+          res.status(400).json({ error: `Question ${i + 1} must specify a valid correct choice.` });
+          return;
+        }
+
+        const existingQ =
+          typeof qRaw.id === 'number' ? existingMap.get(qRaw.id) : undefined;
+        const choices: Array<{ id: number; text: string; isCorrect: boolean }> = choicesRaw.map(
+          (choiceText: unknown, cIdx: number) => ({
+            id: existingQ?.choices[cIdx]?.id ?? db.nextChoiceId++,
+            text: String(choiceText ?? '').trim(),
+            isCorrect: cIdx === correctIndex,
+          }),
+        );
+        if (choices.some((c) => c.text.length === 0)) {
+          res.status(400).json({ error: `All choices for question ${i + 1} must be filled in.` });
+          return;
+        }
+
+        nextQuestions.push({
+          id: existingQ?.id ?? db.nextQuestionId++,
+          order: i + 1,
+          text: qText,
+          explanation,
+          choices,
+        });
+      }
+      exam.questions = nextQuestions;
+    }
+
+    exam.title = title;
+    exam.description =
+      description || `${getSubjectName(subjectId)} mock examination for Grade ${grade}.`;
+    exam.subjectId = subjectId;
+    exam.grade = grade;
+    exam.year = Math.floor(year);
+    exam.durationMinutes = durationMinutes;
+
+    saveDb(db);
+    res.json({ exam: toExamSummary(exam) });
+  });
+
+  // Admin: delete exam and prune orphaned attempts
+  app.delete('/api/admin/exams/:id', requireTeacherOrAdmin, (req: AuthedRequest, res: Response) => {
+    const id = Number(req.params.id);
+    const idx = db.exams.findIndex((e) => e.id === id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Exam not found.' });
+      return;
+    }
+    const [removed] = db.exams.splice(idx, 1);
+    db.attempts = db.attempts.filter((a) => a.examId !== id);
+    saveDb(db);
+    res.json({ message: 'Exam deleted.', deletedId: removed.id });
+  });
+
+  // Admin: append bulk imported questions to an existing exam
+  app.post(
+    '/api/admin/exams/:id/questions/bulk',
+    requireTeacherOrAdmin,
+    (req: AuthedRequest, res: Response) => {
+      const id = Number(req.params.id);
+      const exam = db.exams.find((e) => e.id === id);
+      if (!exam) {
+        res.status(404).json({ error: 'Exam not found.' });
+        return;
+      }
+
+      const questionsRaw = Array.isArray(req.body?.questions) ? req.body.questions : [];
+      if (questionsRaw.length === 0) {
+        res.status(400).json({ error: 'Provide at least one question to import.' });
+        return;
+      }
+      if (questionsRaw.length > 200) {
+        res.status(400).json({ error: 'Maximum 200 questions per bulk import batch.' });
+        return;
+      }
+
+      const nextOrderStart = exam.questions.reduce((max, q) => Math.max(max, q.order), 0) + 1;
+      const toAppend = [];
+
+      for (let i = 0; i < questionsRaw.length; i++) {
+        const qRaw = questionsRaw[i] ?? {};
+        const qText = String(qRaw.text ?? '').trim();
+        const explanation = String(qRaw.explanation ?? '').trim();
+        const choicesRaw = Array.isArray(qRaw.choices) ? qRaw.choices : [];
+        const correctIndex = Number(qRaw.correctIndex);
+
+        if (qText.length < 5) {
+          res.status(400).json({ error: `Imported row ${i + 1}: question text is too short.` });
+          return;
+        }
+        if (choicesRaw.length < 2 || choicesRaw.length > 6) {
+          res.status(400).json({ error: `Imported row ${i + 1}: must have 2 to 6 choices.` });
+          return;
+        }
+        if (
+          !Number.isInteger(correctIndex) ||
+          correctIndex < 0 ||
+          correctIndex >= choicesRaw.length
+        ) {
+          res.status(400).json({ error: `Imported row ${i + 1}: invalid correct choice index.` });
+          return;
+        }
+
+        const choices: Array<{ id: number; text: string; isCorrect: boolean }> = choicesRaw.map(
+          (choiceText: unknown, cIdx: number) => ({
+            id: db.nextChoiceId++,
+            text: String(choiceText ?? '').trim(),
+            isCorrect: cIdx === correctIndex,
+          }),
+        );
+        if (choices.some((c) => c.text.length === 0)) {
+          res.status(400).json({ error: `Imported row ${i + 1}: empty choice text.` });
+          return;
+        }
+
+        toAppend.push({
+          id: db.nextQuestionId++,
+          order: nextOrderStart + i,
+          text: qText,
+          explanation,
+          choices,
+        });
+      }
+
+      exam.questions.push(...toAppend);
+      saveDb(db);
+      res.status(201).json({
+        message: `Imported ${toAppend.length} questions.`,
+        addedCount: toAppend.length,
+        exam: toExamSummary(exam),
+      });
+    },
+  );
+
+  // Admin: student & exam performance analytics (strictly safe user fields)
+  app.get('/api/admin/analytics', requireTeacherOrAdmin, (_req: AuthedRequest, res: Response) => {
+    const finalizedAll = db.attempts.filter(
+      (a) => a.status === 'submitted' || a.status === 'expired',
+    );
+    const totalQuestions = db.exams.reduce((sum, e) => sum + e.questions.length, 0);
+    const platformAverageScore =
+      finalizedAll.length > 0
+        ? Math.round(
+            (finalizedAll.reduce((sum, a) => sum + a.score, 0) / finalizedAll.length) * 10,
+          ) / 10
+        : 0;
+    const highestScore =
+      finalizedAll.length > 0 ? Math.max(...finalizedAll.map((a) => a.score)) : 0;
+    const passRate =
+      finalizedAll.length > 0
+        ? Math.round((finalizedAll.filter((a) => a.score >= 50).length / finalizedAll.length) * 100)
+        : 0;
+
+    const examPerformance: AdminExamPerformance[] = [...db.exams]
+      .map((exam) => {
+        const finalized = finalizedAll.filter((a) => a.examId === exam.id);
+        const scores = finalized.map((a) => a.score);
+        const avg =
+          scores.length > 0
+            ? Math.round((scores.reduce((s, v) => s + v, 0) / scores.length) * 10) / 10
+            : 0;
+        const pass =
+          scores.length > 0
+            ? Math.round((scores.filter((s) => s >= 50).length / scores.length) * 100)
+            : 0;
+        return {
+          examId: exam.id,
+          title: exam.title,
+          subjectName: getSubjectName(exam.subjectId),
+          grade: exam.grade,
+          year: exam.year,
+          questionCount: exam.questions.length,
+          submittedCount: scores.length,
+          averageScore: avg,
+          highestScore: scores.length > 0 ? Math.max(...scores) : 0,
+          lowestScore: scores.length > 0 ? Math.min(...scores) : 0,
+          passRate: pass,
+        };
+      })
+      .sort((a, b) => b.submittedCount - a.submittedCount || b.year - a.year || a.title.localeCompare(b.title));
+
+    const students = db.users.filter((u) => u.role === 'student' || db.attempts.some((a) => a.studentId === u.id));
+    const studentPerformance: AdminStudentPerformance[] = students
+      .map((u) => {
+        const uAttempts = db.attempts.filter((a) => a.studentId === u.id);
+        const uFinal = uAttempts.filter((a) => a.status === 'submitted' || a.status === 'expired');
+        const scores = uFinal.map((a) => a.score);
+        const avg =
+          scores.length > 0
+            ? Math.round((scores.reduce((s, v) => s + v, 0) / scores.length) * 10) / 10
+            : 0;
+        const subjectMap = new Map<string, number[]>();
+        for (const a of uFinal) {
+          const exam = db.exams.find((e) => e.id === a.examId);
+          if (!exam) continue;
+          const sName = getSubjectName(exam.subjectId);
+          const arr = subjectMap.get(sName) ?? [];
+          arr.push(a.score);
+          subjectMap.set(sName, arr);
+        }
+        const weakSubjects = Array.from(subjectMap.entries())
+          .filter(([, arr]) => arr.reduce((s, v) => s + v, 0) / arr.length < 70)
+          .map(([name]) => name);
+        const lastAttempt = [...uAttempts].sort(
+          (a, b) =>
+            Date.parse(b.submittedAt ?? b.startedAt) - Date.parse(a.submittedAt ?? a.startedAt),
+        )[0];
+
+        return {
+          studentId: u.id,
+          fullName: u.fullName,
+          username: u.username,
+          grade: u.grade,
+          attemptsCount: uAttempts.length,
+          submittedCount: uFinal.length,
+          averageScore: avg,
+          bestScore: scores.length > 0 ? Math.max(...scores) : 0,
+          weakSubjects,
+          lastActivityAt: lastAttempt ? lastAttempt.submittedAt ?? lastAttempt.startedAt : null,
+        };
+      })
+      .sort((a, b) => b.submittedCount - a.submittedCount || b.averageScore - a.averageScore);
+
+    const recentSubmissions: AdminRecentSubmission[] = [...finalizedAll]
+      .sort(
+        (a, b) =>
+          Date.parse(b.submittedAt ?? b.startedAt) - Date.parse(a.submittedAt ?? a.startedAt),
+      )
+      .slice(0, 20)
+      .map((a) => {
+        const student = db.users.find((u) => u.id === a.studentId);
+        const exam = db.exams.find((e) => e.id === a.examId);
+        return {
+          attemptId: a.id,
+          studentName: student?.fullName ?? 'Student',
+          username: student?.username ?? 'unknown',
+          examTitle: exam?.title ?? 'Exam',
+          subjectName: exam ? getSubjectName(exam.subjectId) : 'General',
+          grade: exam?.grade ?? 12,
+          year: exam?.year ?? 2017,
+          status: a.status,
+          score: a.score,
+          submittedAt: a.submittedAt,
+        };
+      });
+
+    const payload: AdminAnalyticsData = {
+      totalStudents: db.users.filter((u) => u.role === 'student').length,
+      totalExams: db.exams.length,
+      totalQuestions,
+      totalSubmissions: finalizedAll.length,
+      platformAverageScore,
+      highestScore,
+      passRate,
+      examPerformance,
+      studentPerformance,
+      recentSubmissions,
+    };
+
+    res.json({ analytics: payload });
   });
 
   // ---------- ATTEMPTS ----------

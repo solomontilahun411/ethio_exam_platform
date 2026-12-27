@@ -8,6 +8,7 @@ import {
   startExamAttempt,
 } from './lib/api';
 import { AboutPage } from './pages/AboutPage';
+import { AdminPanelPage } from './pages/AdminPanelPage';
 import { AuthPage } from './pages/AuthPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ExamRunnerPage } from './pages/ExamRunnerPage';
@@ -155,14 +156,27 @@ export default function App() {
         {route.page === 'profile' && user ? (
           <ProfilePage
             user={user}
-            subjects={subjects}
             onUserUpdated={setUser}
-            onExamCreated={() => {
-              void loadSubjects();
-            }}
+            onOpenAdminPanel={() => navigate({ page: 'admin' })}
             onSignOut={handleSignOut}
           />
         ) : route.page === 'profile' ? (
+          <AuthPage initialMode="login" onSuccess={handleAuthSuccess} />
+        ) : null}
+
+        {route.page === 'admin' &&
+        user &&
+        (user.role === 'admin' || user.role === 'teacher') ? (
+          <AdminPanelPage
+            user={user}
+            subjects={subjects}
+            onDataChanged={() => {
+              void loadSubjects();
+              void loadDashboard();
+            }}
+            onBackToProfile={() => navigate({ page: 'profile' })}
+          />
+        ) : route.page === 'admin' ? (
           <AuthPage initialMode="login" onSuccess={handleAuthSuccess} />
         ) : null}
 

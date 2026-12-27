@@ -1,5 +1,9 @@
 import type {
   ActiveAttemptPayload,
+  AdminAnalyticsData,
+  AdminExamDetail,
+  AdminExamSummary,
+  AdminQuestion,
   AttemptAnswerInput,
   AttemptResult,
   DashboardData,
@@ -127,11 +131,13 @@ export async function fetchSubjects(): Promise<Subject[]> {
 export async function fetchExams(filters?: {
   grade?: GradeLevel | null;
   subject?: string | null;
+  year?: number | null;
   search?: string;
 }): Promise<ExamSummary[]> {
   const params = new URLSearchParams();
   if (filters?.grade) params.set('grade', String(filters.grade));
   if (filters?.subject) params.set('subject', filters.subject);
+  if (filters?.year) params.set('year', String(filters.year));
   if (filters?.search?.trim()) params.set('search', filters.search.trim());
   const qs = params.toString();
   const data = await apiRequest<{ exams: ExamSummary[] }>(`/api/exams${qs ? `?${qs}` : ''}`);
@@ -203,4 +209,58 @@ export async function createExam(payload: {
     method: 'POST',
     body: JSON.stringify(payload),
   });
+}
+
+export async function fetchAdminExams(): Promise<AdminExamSummary[]> {
+  const data = await apiRequest<{ exams: AdminExamSummary[] }>('/api/admin/exams');
+  return data.exams;
+}
+
+export async function fetchAdminExamDetail(examId: number): Promise<AdminExamDetail> {
+  const data = await apiRequest<{ exam: AdminExamDetail }>(`/api/admin/exams/${examId}`);
+  return data.exam;
+}
+
+export async function updateExam(
+  examId: number,
+  payload: {
+    title: string;
+    subjectId: number;
+    grade: GradeLevel;
+    year: number;
+    durationMinutes: number;
+    description: string;
+    questions: AdminQuestion[];
+  },
+): Promise<{ exam: ExamSummary }> {
+  return apiRequest(`/api/admin/exams/${examId}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteExam(examId: number): Promise<{ deletedId: number }> {
+  return apiRequest(`/api/admin/exams/${examId}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function bulkImportQuestions(
+  examId: number,
+  questions: Array<{
+    text: string;
+    explanation: string;
+    choices: string[];
+    correctIndex: number;
+  }>,
+): Promise<{ message: string; addedCount: number; exam: ExamSummary }> {
+  return apiRequest(`/api/admin/exams/${examId}/questions/bulk`, {
+    method: 'POST',
+    body: JSON.stringify({ questions }),
+  });
+}
+
+export async function fetchAdminAnalytics(): Promise<AdminAnalyticsData> {
+  const data = await apiRequest<{ analytics: AdminAnalyticsData }>('/api/admin/analytics');
+  return data.analytics;
 }

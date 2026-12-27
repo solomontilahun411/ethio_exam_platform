@@ -135,6 +135,79 @@ export interface DashboardData {
   recentAttempts: AttemptSummary[];
 }
 
+export interface AdminExamSummary extends ExamSummary {
+  attemptsCount: number;
+  submittedCount: number;
+  averageScore: number;
+  passRate: number;
+}
+
+export interface AdminQuestion {
+  id?: number;
+  order: number;
+  text: string;
+  explanation: string;
+  choices: string[];
+  correctIndex: number;
+}
+
+export interface AdminExamDetail extends ExamSummary {
+  questions: AdminQuestion[];
+}
+
+export interface AdminStudentPerformance {
+  studentId: number;
+  fullName: string;
+  username: string;
+  grade: GradeLevel;
+  attemptsCount: number;
+  submittedCount: number;
+  averageScore: number;
+  bestScore: number;
+  weakSubjects: string[];
+  lastActivityAt: string | null;
+}
+
+export interface AdminExamPerformance {
+  examId: number;
+  title: string;
+  subjectName: string;
+  grade: GradeLevel;
+  year: number;
+  questionCount: number;
+  submittedCount: number;
+  averageScore: number;
+  highestScore: number;
+  lowestScore: number;
+  passRate: number;
+}
+
+export interface AdminRecentSubmission {
+  attemptId: number;
+  studentName: string;
+  username: string;
+  examTitle: string;
+  subjectName: string;
+  grade: GradeLevel;
+  year: number;
+  status: AttemptStatus;
+  score: number;
+  submittedAt: string | null;
+}
+
+export interface AdminAnalyticsData {
+  totalStudents: number;
+  totalExams: number;
+  totalQuestions: number;
+  totalSubmissions: number;
+  platformAverageScore: number;
+  highestScore: number;
+  passRate: number;
+  examPerformance: AdminExamPerformance[];
+  studentPerformance: AdminStudentPerformance[];
+  recentSubmissions: AdminRecentSubmission[];
+}
+
 export interface RegistrationInput {
   fullName: string;
   username: string;

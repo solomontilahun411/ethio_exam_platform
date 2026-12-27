@@ -11,6 +11,7 @@ export type AppRoute =
   | { page: 'about' }
   | { page: 'auth'; mode?: 'login' | 'register'; returnToExamId?: number }
   | { page: 'profile' }
+  | { page: 'admin' }
   | { page: 'runner'; attemptId: number }
   | { page: 'result'; attemptId: number };
 

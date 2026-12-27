@@ -34,11 +34,14 @@ export function ExamsPage({
   const { lang, t } = useLanguage();
   const [grade, setGrade] = useState<GradeLevel | null>(initialGrade);
   const [subject, setSubject] = useState<string>(initialSubject ?? '');
+  const [year, setYear] = useState<number | null>(null);
   const [search, setSearch] = useState('');
   const [exams, setExams] = useState<ExamSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [startingId, setStartingId] = useState<number | null>(null);
+
+  const yearOptions = [2017, 2016, 2015, 2014];
 
   const gradeFilters: Array<{ label: string; value: GradeLevel | null }> = [
     { label: t.exams.allGrades, value: null },
@@ -62,6 +65,7 @@ export function ExamsPage({
     fetchExams({
       grade,
       subject: subject || null,
+      year,
       search,
     })
       .then((list) => {
@@ -76,7 +80,7 @@ export function ExamsPage({
     return () => {
       active = false;
     };
-  }, [grade, subject, search]);
+  }, [grade, subject, year, search]);
 
   const handleStart = async (examId: number) => {
     if (!user) {
@@ -185,12 +189,31 @@ export function ExamsPage({
               id="subject-filter"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              className="w-full sm:w-48 px-3 py-2 text-sm bg-white border border-[#cfd6cc] rounded-md text-[#16201a] focus:border-[#15623a] focus:outline-none"
+              className="w-full sm:w-44 px-3 py-2 text-sm bg-white border border-[#cfd6cc] rounded-md text-[#16201a] focus:border-[#15623a] focus:outline-none"
             >
               <option value="">{t.exams.allSubjects}</option>
               {subjects.map((s) => (
                 <option key={s.id} value={s.name}>
                   {translateSubjectName(s.name, lang)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="year-filter" className="sr-only">
+              {t.exams.allYears}
+            </label>
+            <select
+              id="year-filter"
+              value={year ?? ''}
+              onChange={(e) => setYear(e.target.value ? Number(e.target.value) : null)}
+              className="w-full sm:w-36 px-3 py-2 text-sm font-mono tabular-nums bg-white border border-[#cfd6cc] rounded-md text-[#16201a] focus:border-[#15623a] focus:outline-none"
+            >
+              <option value="">{t.exams.allYears}</option>
+              {yearOptions.map((y) => (
+                <option key={y} value={y}>
+                  {y} {t.exams.yearSuffix}
                 </option>
               ))}
             </select>
@@ -221,6 +244,7 @@ export function ExamsPage({
             onClick={() => {
               setGrade(null);
               setSubject('');
+              setYear(null);
               setSearch('');
             }}
             className="mt-5 px-4 py-2 text-sm font-semibold text-[#15623a] border border-[#15623a] rounded-md hover:bg-[#e8f2ec] cursor-pointer"
@@ -241,7 +265,7 @@ export function ExamsPage({
                   <span aria-hidden="true"> · </span>
                   {translateSubjectName(exam.subjectName, lang)}
                   <span aria-hidden="true"> · </span>
-                  {exam.year}
+                  {exam.year} {t.exams.yearSuffix}
                   <span aria-hidden="true"> · </span>
                   {exam.durationMinutes} {t.exams.minutesUnit}
                   <span aria-hidden="true"> · </span>
