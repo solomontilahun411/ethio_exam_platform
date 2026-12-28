@@ -1,3 +1,4 @@
+import { MathText, QuestionDiagram } from './MathText';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
   getTranslatedScoreBand,
@@ -153,8 +154,14 @@ export function PrintableResultReport({
               </div>
 
               <p className="text-sm font-semibold text-[#16201a] mt-2 leading-snug">
-                {item.question}
+                <MathText text={item.question} />
               </p>
+
+              <QuestionDiagram
+                src={item.imageUrl}
+                alt={`${t.result.questionLabel(item.order)} diagram`}
+                compact
+              />
 
               <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-[#4b5850]">
                 {item.choices.map((c, idx) => {
@@ -171,7 +178,7 @@ export function PrintableResultReport({
                             : ''
                       }
                     >
-                      {getChoiceLetter(idx)}. {c.text}
+                      {getChoiceLetter(idx)}. <MathText text={c.text} />
                     </li>
                   );
                 })}
@@ -189,19 +196,25 @@ export function PrintableResultReport({
                           : 'text-[#66736b]'
                     }
                   >
-                    {item.yourAnswer ?? t.result.noAnswerSelected}
+                    {item.yourAnswer ? (
+                      <MathText text={item.yourAnswer} />
+                    ) : (
+                      t.result.noAnswerSelected
+                    )}
                   </strong>
                 </p>
                 <p>
                   <span className="text-[#66736b]">{t.result.correctAnswer}: </span>
-                  <strong className="text-[#15623a]">{item.correctAnswer ?? '—'}</strong>
+                  <strong className="text-[#15623a]">
+                    {item.correctAnswer ? <MathText text={item.correctAnswer} /> : '—'}
+                  </strong>
                 </p>
               </div>
 
               {item.explanation && (
                 <p className="mt-2 text-xs text-[#313e36] leading-relaxed bg-[#f7f8f5] border border-[#dde2d9] rounded px-2.5 py-2">
                   <strong className="text-[#16201a]">{t.result.explanation}: </strong>
-                  {item.explanation}
+                  <MathText text={item.explanation} />
                 </p>
               )}
             </section>

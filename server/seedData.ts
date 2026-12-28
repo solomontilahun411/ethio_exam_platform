@@ -11,6 +11,7 @@ export interface StoredQuestion {
   order: number;
   text: string;
   explanation: string;
+  imageUrl?: string | null;
   choices: StoredChoice[];
 }
 
@@ -136,11 +137,12 @@ export function createSeedData(): SeedData {
     options: [string, string, string, string],
     correctIndex: number,
     explanation: string,
+    imageUrl?: string | null,
   ): StoredQuestion => {
     const id = qId++;
     const choices = makeChoices(cId, options, correctIndex);
     cId += options.length;
-    return { id, order, text, explanation, choices };
+    return { id, order, text, explanation, imageUrl: imageUrl ?? null, choices };
   };
 
   const now = '2026-12-01T08:00:00.000Z';
@@ -161,59 +163,60 @@ export function createSeedData(): SeedData {
       questions: [
         q(
           1,
-          'What is the limit of (x² − 9) / (x − 3) as x approaches 3?',
+          'Evaluate the limit: $\\lim_{x \\to 3} \\frac{x^2 - 9}{x - 3}$',
           ['0', '3', '6', '9'],
           2,
-          'Factor the numerator as (x − 3)(x + 3). Canceling (x − 3) for x ≠ 3 leaves x + 3. Evaluating at x = 3 gives 3 + 3 = 6.',
+          'Factor the numerator as $(x - 3)(x + 3)$. Canceling $(x - 3)$ for $x \\neq 3$ leaves $x + 3$. Evaluating at $x = 3$ gives $3 + 3 = 6$.',
         ),
         q(
           2,
-          'If f(x) = 3x³ − 4x² + 5, what is the value of f′(2)?',
+          'If $f(x) = 3x^3 - 4x^2 + 5$, what is the value of $f\'(2)$?',
           ['16', '20', '24', '28'],
           1,
-          'Differentiate term by term: f′(x) = 9x² − 8x. Substituting x = 2 gives 9(4) − 8(2) = 36 − 16 = 20.',
+          'Differentiate term by term: $f\'(x) = 9x^2 - 8x$. Substituting $x = 2$ gives $9(4) - 8(2) = 36 - 16 = 20$.',
         ),
         q(
           3,
-          'Which of the following is the 10th term of the arithmetic sequence 4, 9, 14, 19, ...?',
+          'Which of the following is the 10th term of the arithmetic sequence $4, 9, 14, 19, \\ldots$?',
           ['44', '49', '54', '59'],
           1,
-          'Using a_n = a_1 + (n − 1)d with a_1 = 4, d = 5, and n = 10: a_10 = 4 + 9(5) = 49.',
+          'Using $a_n = a_1 + (n - 1)d$ with $a_1 = 4$, $d = 5$, and $n = 10$: $a_{10} = 4 + 9(5) = 49$.',
         ),
         q(
           4,
-          'Evaluate the definite integral ∫₀² (3x² + 2x) dx.',
+          'Evaluate the definite integral: $$\\int_0^2 (3x^2 + 2x)\\,dx$$',
           ['8', '10', '12', '14'],
           2,
-          'The antiderivative is x³ + x². Evaluating from 0 to 2 gives (2³ + 2²) − (0) = 8 + 4 = 12.',
+          'The antiderivative is $F(x) = x^3 + x^2$. Evaluating from $0$ to $2$ gives $(2^3 + 2^2) - 0 = 8 + 4 = 12$.',
         ),
         q(
           5,
-          'If log₂(x − 1) = 4, what is the value of x?',
+          'If $\\log_2(x - 1) = 4$, what is the value of $x$?',
           ['9', '15', '17', '19'],
           2,
-          'Convert to exponential form: x − 1 = 2⁴ = 16. Adding 1 to both sides gives x = 17.',
+          'Convert to exponential form: $x - 1 = 2^4 = 16$. Adding $1$ to both sides gives $x = 17$.',
         ),
         q(
           6,
-          'What is the determinant of the 2×2 matrix [[3, 5], [2, 4]]?',
+          'What is the determinant of the $2 \\times 2$ matrix below? $$\\begin{pmatrix} 3 & 5 \\\\ 2 & 4 \\end{pmatrix}$$',
           ['2', '6', '10', '22'],
           0,
-          'For [[a, b], [c, d]], det = ad − bc = (3)(4) − (5)(2) = 12 − 10 = 2.',
+          'For $\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$, $\\det = ad - bc = (3)(4) - (5)(2) = 12 - 10 = 2$.',
         ),
         q(
           7,
-          'In a geometric sequence with first term 2 and common ratio 3, what is the sum of the first 4 terms?',
+          'In a geometric sequence with first term $a_1 = 2$ and common ratio $r = 3$, what is the sum $S_4$ of the first 4 terms?',
           ['54', '78', '80', '82'],
           2,
-          'The first 4 terms are 2, 6, 18, 54. Their sum is 2 + 6 + 18 + 54 = 80.',
+          'Using $S_n = a_1 \\frac{r^n - 1}{r - 1}$: $S_4 = 2 \\cdot \\frac{3^4 - 1}{3 - 1} = 81 - 1 = 80$.',
         ),
         q(
           8,
-          'What is the distance between the points A(1, 2) and B(4, 6) in the Cartesian plane?',
+          'From the diagram below, what is the distance $d$ between the points $A(1, 2)$ and $B(4, 6)$?',
           ['3', '4', '5', '7'],
           2,
-          'By the distance formula, d = √((4 − 1)² + (6 − 2)²) = √(9 + 16) = √25 = 5.',
+          'By the distance formula, $d = \\sqrt{(4 - 1)^2 + (6 - 2)^2} = \\sqrt{3^2 + 4^2} = \\sqrt{25} = 5$.',
+          '/diagrams/cartesian-distance.svg',
         ),
       ],
     },
@@ -231,59 +234,61 @@ export function createSeedData(): SeedData {
       questions: [
         q(
           1,
-          'A ball is thrown vertically upward with an initial speed of 20 m/s. Taking g = 10 m/s², what maximum height does it reach?',
+          'A ball is thrown vertically upward with an initial speed of $u = 20\\,\\text{m/s}$. Taking $g = 10\\,\\text{m/s}^2$, what maximum height $h$ does it reach?',
           ['10 m', '20 m', '30 m', '40 m'],
           1,
-          'At maximum height v = 0. Using v² = u² − 2gh gives 0 = 400 − 20h, so h = 20 m.',
+          'At maximum height $v = 0$. Using $v^2 = u^2 - 2gh$ gives $0 = 20^2 - 2(10)h$, so $h = \\frac{400}{20} = 20\\,\\text{m}$.',
+          '/diagrams/projectile-height.svg',
         ),
         q(
           2,
-          'Two resistors of 6 Ω and 3 Ω are connected in parallel. What is their equivalent resistance?',
+          'Two resistors of $R_1 = 6\\,\\Omega$ and $R_2 = 3\\,\\Omega$ are connected in parallel as shown. What is their equivalent resistance $R_{\\text{eq}}$?',
           ['1.5 Ω', '2 Ω', '4.5 Ω', '9 Ω'],
           1,
-          '1/R_eq = 1/6 + 1/3 = 1/6 + 2/6 = 3/6 = 1/2, so R_eq = 2 Ω.',
+          'For parallel resistors, $\\frac{1}{R_{\\text{eq}}} = \\frac{1}{6} + \\frac{1}{3} = \\frac{3}{6} = \\frac{1}{2}$, so $R_{\\text{eq}} = 2\\,\\Omega$.',
+          '/diagrams/parallel-resistors.svg',
         ),
         q(
           3,
-          'A net force of 24 N acts on a 6 kg mass initially at rest. What is its acceleration?',
+          'A net force of $F = 24\\,\\text{N}$ acts on a $m = 6\\,\\text{kg}$ mass initially at rest. What is its acceleration $a$?',
           ['2 m/s²', '4 m/s²', '6 m/s²', '144 m/s²'],
           1,
-          'By Newton’s second law, a = F / m = 24 N / 6 kg = 4 m/s².',
+          'By Newton’s second law, $a = \\frac{F}{m} = \\frac{24\\,\\text{N}}{6\\,\\text{kg}} = 4\\,\\text{m/s}^2$.',
         ),
         q(
           4,
-          'Which physical quantity is measured in teslas (T)?',
+          'Which physical quantity is measured in teslas ($\\text{T}$)?',
           ['Electric flux', 'Magnetic field strength', 'Capacitance', 'Inductance'],
           1,
-          'The SI unit of magnetic flux density (magnetic field strength B) is the tesla (1 T = 1 Wb/m²).',
+          'The SI unit of magnetic flux density (magnetic field strength $B$) is the tesla ($1\\,\\text{T} = 1\\,\\text{Wb/m}^2$).',
         ),
         q(
           5,
-          'A wave has a frequency of 50 Hz and a wavelength of 4 m. What is the speed of the wave?',
+          'A wave has a frequency of $f = 50\\,\\text{Hz}$ and a wavelength of $\\lambda = 4\\,\\text{m}$. What is the speed $v$ of the wave?',
           ['12.5 m/s', '54 m/s', '100 m/s', '200 m/s'],
           3,
-          'Wave speed v = fλ = 50 Hz × 4 m = 200 m/s.',
+          'Wave speed is $v = f\\lambda = 50\\,\\text{Hz} \\times 4\\,\\text{m} = 200\\,\\text{m/s}$.',
         ),
         q(
           6,
           'In the photoelectric effect, increasing the intensity of monochromatic light above the threshold frequency increases the:',
           ['Maximum kinetic energy of electrons', 'Work function of the metal', 'Rate of emitted photoelectrons', 'Threshold wavelength'],
           2,
-          'Higher intensity means more photons strike the surface per second, ejecting more photoelectrons per second without changing individual photon energy.',
+          'Higher intensity means more photons strike the surface per second, ejecting more photoelectrons per second without changing individual photon energy ($E = hf$).',
         ),
         q(
           7,
-          'An object of mass 2 kg moves at 5 m/s. What is its kinetic energy?',
+          'An object of mass $m = 2\\,\\text{kg}$ moves at $v = 5\\,\\text{m/s}$. What is its kinetic energy?',
           ['10 J', '20 J', '25 J', '50 J'],
           2,
-          'KE = ½mv² = ½(2)(5²) = 25 J.',
+          'Using $KE = \\frac{1}{2}mv^2 = \\frac{1}{2}(2)(5^2) = 25\\,\\text{J}$.',
         ),
         q(
           8,
           'Which type of mirror can form a real, inverted image of an object?',
           ['Plane mirror', 'Convex mirror', 'Concave mirror', 'Cylindrical convex mirror'],
           2,
-          'A concave mirror converges light rays and produces real, inverted images whenever the object is placed outside the focal point.',
+          'A concave mirror converges light rays and produces real, inverted images whenever the object is placed outside the focal point ($u > f$).',
         ),
       ],
     },
@@ -301,38 +306,39 @@ export function createSeedData(): SeedData {
       questions: [
         q(
           1,
-          'What is the pH of a 0.001 M aqueous solution of HCl (a strong acid)?',
+          'What is the $\\text{pH}$ of a $0.001\\,\\text{M}$ aqueous solution of $\\text{HCl}$ (a strong acid)?',
           ['1', '2', '3', '11'],
           2,
-          'HCl dissociates completely, so [H⁺] = 10⁻³ M. Therefore pH = −log₁₀(10⁻³) = 3.',
+          '$\\text{HCl}$ dissociates completely, so $[\\text{H}^+] = 10^{-3}\\,\\text{M}$. Therefore $\\text{pH} = -\\log_{10}(10^{-3}) = 3$.',
         ),
         q(
           2,
-          'In the reaction Zn + Cu²⁺ → Zn²⁺ + Cu, which species acts as the reducing agent?',
-          ['Cu²⁺', 'Zn', 'Cu', 'Zn²⁺'],
+          'In the reaction $\\text{Zn} + \\text{Cu}^{2+} \\rightarrow \\text{Zn}^{2+} + \\text{Cu}$, which species acts as the reducing agent?',
+          ['$\\text{Cu}^{2+}$', '$\\text{Zn}$', '$\\text{Cu}$', '$\\text{Zn}^{2+}$'],
           1,
-          'Zinc loses two electrons (is oxidized from 0 to +2), thereby reducing Cu²⁺ to Cu. Thus Zn is the reducing agent.',
+          'Zinc loses two electrons (is oxidized from $0$ to $+2$), thereby reducing $\\text{Cu}^{2+}$ to $\\text{Cu}$. Thus $\\text{Zn}$ is the reducing agent.',
         ),
         q(
           3,
-          'What is the maximum number of electrons that can occupy a single d-subshell?',
+          'What is the maximum number of electrons that can occupy a single $d$-subshell?',
           ['2', '6', '10', '14'],
           2,
-          'A d-subshell has 5 orbitals, and each orbital holds up to 2 electrons with opposite spins: 5 × 2 = 10 electrons.',
+          'A $d$-subshell has 5 orbitals, and each orbital holds up to 2 electrons with opposite spins: $5 \\times 2 = 10$ electrons.',
         ),
         q(
           4,
-          'Which functional group characterizes a carboxylic acid?',
-          ['−OH', '−CHO', '−COOH', '−CO−'],
+          'Which functional group shown in the structural diagram characterizes a carboxylic acid?',
+          ['$-\\text{OH}$', '$-\\text{CHO}$', '$-\\text{COOH}$', '$-\\text{CO}-$'],
           2,
-          'Carboxylic acids contain the carboxyl functional group (−COOH), combining a carbonyl and a hydroxyl group.',
+          'Carboxylic acids contain the carboxyl functional group ($-\\text{COOH}$), combining a carbonyl ($\\text{C=O}$) and a hydroxyl ($-\\text{OH}$) group.',
+          '/diagrams/carboxylic-acid.svg',
         ),
         q(
           5,
-          'According to Le Chatelier’s principle, increasing pressure on N₂(g) + 3H₂(g) ⇌ 2NH₃(g) shifts equilibrium toward:',
-          ['The reactants', 'The products (NH₃)', 'No shift occurs', 'Complete decomposition'],
+          'According to Le Chatelier’s principle, increasing pressure on $$\\text{N}_2(g) + 3\\text{H}_2(g) \\rightleftharpoons 2\\text{NH}_3(g)$$ shifts equilibrium toward:',
+          ['The reactants', 'The products ($\\text{NH}_3$)', 'No shift occurs', 'Complete decomposition'],
           1,
-          'There are 4 moles of gas on the left and 2 moles on the right. Higher pressure favors the side with fewer moles of gas (NH₃).',
+          'There are $4$ moles of gas on the left and $2$ moles on the right. Higher pressure favors the side with fewer moles of gas ($\\text{NH}_3$).',
         ),
         q(
           6,

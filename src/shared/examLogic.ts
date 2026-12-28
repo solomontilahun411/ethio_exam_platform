@@ -32,6 +32,7 @@ export interface PublicQuestion {
   id: number;
   order: number;
   text: string;
+  imageUrl?: string | null;
   choices: PublicChoice[];
 }
 
@@ -84,6 +85,7 @@ export interface ResultQuestionDetail {
   questionId: number;
   order: number;
   question: string;
+  imageUrl?: string | null;
   choices: PublicChoice[];
   selectedChoiceId: number | null;
   correctChoiceId: number | null;
@@ -147,6 +149,7 @@ export interface AdminQuestion {
   order: number;
   text: string;
   explanation: string;
+  imageUrl?: string | null;
   choices: string[];
   correctIndex: number;
 }
@@ -206,6 +209,36 @@ export interface AdminAnalyticsData {
   examPerformance: AdminExamPerformance[];
   studentPerformance: AdminStudentPerformance[];
   recentSubmissions: AdminRecentSubmission[];
+}
+
+export interface StudyQuestionItem {
+  examId: number;
+  examTitle: string;
+  subjectName: string;
+  grade: GradeLevel;
+  year: number;
+  questionId: number;
+  order: number;
+  text: string;
+  imageUrl?: string | null;
+  explanation: string;
+  choices: PublicChoice[];
+  correctChoiceId: number;
+  yourLastChoiceId?: number | null;
+  isBookmarked: boolean;
+  savedAt?: string;
+}
+
+export interface StudyOverviewData {
+  currentStreak: number;
+  longestStreak: number;
+  studiedToday: boolean;
+  questionsToday: number;
+  dailyGoal: number;
+  activeDaysLast7: Array<{ date: string; label: string; active: boolean }>;
+  bookmarkedCount: number;
+  wrongQuestionsCount: number;
+  bookmarkedQuestionIds: number[];
 }
 
 export interface RegistrationInput {

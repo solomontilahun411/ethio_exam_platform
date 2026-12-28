@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 190" role="img" aria-label="Carboxylic acid functional group structural diagram showing R connected to C double bond O and OH">
+  <rect width="340" height="190" rx="10" fill="#f7f8f5" stroke="#dde2d9" />
+  <!-- R-C single bond -->
+  <line x1="78" y1="118" x2="146" y2="118" stroke="#16201a" stroke-width="2.5" />
+  <!-- C=O double bond -->
+  <line x1="158" y1="100" x2="158" y2="56" stroke="#16201a" stroke-width="2.4" />
+  <line x1="168" y1="100" x2="168" y2="56" stroke="#16201a" stroke-width="2.4" />
+  <!-- C-OH single bond -->
+  <line x1="180" y1="118" x2="232" y2="118" stroke="#16201a" stroke-width="2.5" />
+  <!-- Atom badges -->
+  <text x="64" y="125" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700" fill="#4b5850">R</text>
+  <text x="163" y="126" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="700" fill="#16201a">C</text>
+  <text x="163" y="48" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="700" fill="#b42318">O</text>
+  <text x="262" y="126" text-anchor="middle" font-family="sans-serif" font-size="23" font-weight="700" fill="#15623a">OH</text>
+  <!-- Highlight frame around functional group -->
+  <rect x="132" y="18" width="160" height="128" rx="10" fill="none" stroke="#15623a" stroke-width="1.6" stroke-dasharray="5,4" />
+  <text x="212" y="168" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#15623a">Carboxyl group (−COOH)</text>
+</svg>

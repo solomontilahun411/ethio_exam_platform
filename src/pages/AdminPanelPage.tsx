@@ -11,6 +11,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import { MathText, QuestionDiagram } from '../components/MathText';
 import { useLanguage } from '../i18n/LanguageContext';
 import { translateSubjectName } from '../i18n/translations';
 import {
@@ -36,6 +37,7 @@ import {
   parseQuestionsFromJson,
   type BulkImportParseResult,
 } from '../shared/importParser';
+import { hasMathDelimiters, isSafeImageUrl } from '../shared/mathContent';
 
 type AdminTab = 'manage' | 'create' | 'import' | 'analytics';
 
@@ -71,6 +73,7 @@ function emptyDraftQuestion(): AdminQuestion {
   return {
     order: 1,
     text: '',
+    imageUrl: '',
     choices: ['', '', '', ''],
     correctIndex: 0,
     explanation: '',
@@ -222,7 +225,11 @@ export function AdminPanelPage({
         grade: editGrade,
         year: editYear,
         durationMinutes: editDuration,
-        questions: editQuestions.map((q, idx) => ({ ...q, order: idx + 1 })),
+        questions: editQuestions.map((q, idx) => ({
+          ...q,
+          order: idx + 1,
+          imageUrl: q.imageUrl?.trim() ? q.imageUrl.trim() : null,
+        })),
       });
       setEditingId(null);
       setGlobalMsg(t.admin.savedExamMsg);
@@ -273,6 +280,7 @@ export function AdminPanelPage({
         questions: newQuestions.map((q) => ({
           text: q.text,
           explanation: q.explanation,
+          imageUrl: q.imageUrl?.trim() ? q.imageUrl.trim() : null,
           choices: q.choices,
           correctIndex: q.correctIndex,
         })),
@@ -459,6 +467,44 @@ export function AdminPanelPage({
             }
             className="w-full px-3 py-2 text-sm bg-white border border-[#cfd6cc] rounded-md focus:border-[#15623a] focus:outline-none"
           />
+          <p className="text-[11px] text-[#66736b] -mt-1.5">{t.study.adminMathHint}</p>
+          {hasMathDelimiters(dq.text) && (
+            <div className="p-2.5 bg-white border border-[#dde2d9] rounded-md">
+              <p className="text-[11px] font-semibold text-[#15623a] mb-1">
+                {t.study.adminMathPreview}
+              </p>
+              <div className="text-sm text-[#16201a]">
+                <MathText text={dq.text} />
+              </div>
+            </div>
+          )}
+          <div>
+            <label className="block text-[11px] font-medium text-[#4b5850] mb-1">
+              {t.study.adminDiagramLabel}
+            </label>
+            <input
+              type="text"
+              value={dq.imageUrl ?? ''}
+              placeholder={t.study.adminDiagramPlaceholder}
+              onChange={(e) =>
+                setQuestions((prev) =>
+                  prev.map((item, i) =>
+                    i === qIdx ? { ...item, imageUrl: e.target.value } : item,
+                  ),
+                )
+              }
+              className="w-full px-3 py-1.5 text-xs font-mono bg-white border border-[#cfd6cc] rounded-md focus:border-[#15623a] focus:outline-none"
+            />
+            {dq.imageUrl?.trim() && isSafeImageUrl(dq.imageUrl.trim()) && (
+              <QuestionDiagram
+                src={dq.imageUrl.trim()}
+                alt={`Preview diagram ${qIdx + 1}`}
+                zoomHint={t.study.diagramZoomHint}
+                closeLabel={t.study.closeDiagram}
+                compact
+              />
+            )}
+          </div>
           <div className="grid sm:grid-cols-2 gap-2.5">
             {dq.choices.map((ch, cIdx) => (
               <div key={cIdx} className="flex items-center gap-2">

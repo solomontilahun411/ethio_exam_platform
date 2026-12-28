@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 200" role="img" aria-label="Parallel circuit with 6 ohm and 3 ohm resistors">
+  <rect width="380" height="200" rx="10" fill="#f7f8f5" stroke="#dde2d9" />
+  <!-- Main wires connecting battery to parallel branch nodes -->
+  <path d="M58 84 L58 92 M58 106 L58 148 L316 148 L316 98" fill="none" stroke="#16201a" stroke-width="2.2" />
+  <path d="M58 92 L58 84 L120 84" fill="none" stroke="#16201a" stroke-width="2.2" />
+  <!-- Left branch node (x=120) splitting to R1 (top y=46) and R2 (bottom y=118) -->
+  <path d="M120 46 L120 118" fill="none" stroke="#16201a" stroke-width="2.2" />
+  <path d="M120 46 L158 46 M238 46 L276 46" fill="none" stroke="#16201a" stroke-width="2.2" />
+  <path d="M120 118 L158 118 M238 118 L276 118" fill="none" stroke="#16201a" stroke-width="2.2" />
+  <!-- Right branch node (x=276) returning to battery negative -->
+  <path d="M276 46 L276 118 M276 84 L316 84 L316 148" fill="none" stroke="#16201a" stroke-width="2.2" />
+  <!-- Branch junction dots -->
+  <circle cx="120" cy="84" r="3.8" fill="#15623a" />
+  <circle cx="276" cy="84" r="3.8" fill="#15623a" />
+  <!-- Battery on left wire -->
+  <rect x="44" y="92" width="28" height="22" fill="#f7f8f5" />
+  <line x1="46" y1="98" x2="70" y2="98" stroke="#16201a" stroke-width="2.4" />
+  <line x1="52" y1="107" x2="64" y2="107" stroke="#16201a" stroke-width="3.4" />
+  <text x="28" y="108" font-family="sans-serif" font-size="13" font-weight="700" fill="#15623a">V</text>
+  <text x="72" y="97" font-family="sans-serif" font-size="10" fill="#4b5850">+</text>
+  <text x="72" y="114" font-family="sans-serif" font-size="10" fill="#4b5850">−</text>
+  <!-- Top resistor R1 = 6 Ohm -->
+  <rect x="158" y="31" width="80" height="30" rx="5" fill="#ffffff" stroke="#15623a" stroke-width="2.2" />
+  <text x="198" y="51" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#16201a">R₁ = 6 Ω</text>
+  <!-- Bottom resistor R2 = 3 Ohm -->
+  <rect x="158" y="103" width="80" height="30" rx="5" fill="#ffffff" stroke="#15623a" stroke-width="2.2" />
+  <text x="198" y="123" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#16201a">R₂ = 3 Ω</text>
+  <!-- Clean label below circuit -->
+  <text x="198" y="177" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="600" fill="#4b5850">Parallel Resistors (Find R_eq)</text>
+</svg>

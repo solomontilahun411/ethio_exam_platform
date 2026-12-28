@@ -12,6 +12,7 @@ import {
   WifiOff,
   XCircle,
 } from 'lucide-react';
+import { MathText, QuestionDiagram } from '../components/MathText';
 import { PrintableResultReport } from '../components/PrintableResultReport';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
@@ -364,8 +365,16 @@ export function OfflineRunnerPage({
                   </div>
 
                   <h3 className="font-sans text-base font-semibold text-[#16201a] mt-4 leading-relaxed">
-                    {item.question}
+                    <MathText text={item.question} />
                   </h3>
+
+                  <QuestionDiagram
+                    src={item.imageUrl}
+                    alt={`${t.result.questionLabel(item.order)} diagram`}
+                    zoomHint={t.study.diagramZoomHint}
+                    closeLabel={t.study.closeDiagram}
+                    compact
+                  />
 
                   <div className="mt-4 grid sm:grid-cols-2 gap-3 text-sm">
                     <div className="p-3 rounded-md bg-[#f7f8f5] border border-[#dde2d9]">
@@ -379,13 +388,17 @@ export function OfflineRunnerPage({
                               : 'text-[#66736b]'
                         }`}
                       >
-                        {item.yourAnswer ?? t.result.noAnswerSelected}
+                        {item.yourAnswer ? (
+                          <MathText text={item.yourAnswer} />
+                        ) : (
+                          t.result.noAnswerSelected
+                        )}
                       </p>
                     </div>
                     <div className="p-3 rounded-md bg-[#e8f2ec] border border-[#c3dccd]">
                       <p className="text-xs text-[#3b5d49] mb-1">{t.result.correctAnswer}</p>
                       <p className="font-medium text-[#16201a]">
-                        {item.correctAnswer ?? '—'}
+                        {item.correctAnswer ? <MathText text={item.correctAnswer} /> : '—'}
                       </p>
                     </div>
                   </div>
@@ -396,7 +409,7 @@ export function OfflineRunnerPage({
                         {t.result.explanation}
                       </p>
                       <p className="text-sm text-[#4b5850] leading-relaxed">
-                        {item.explanation}
+                        <MathText text={item.explanation} />
                       </p>
                     </div>
                   )}
@@ -505,9 +518,16 @@ export function OfflineRunnerPage({
             </button>
           </div>
 
-          <p className="mt-6 text-lg font-medium text-[#16201a] leading-relaxed">
-            {activeQuestion.text}
-          </p>
+          <div className="mt-6 text-lg font-medium text-[#16201a] leading-relaxed">
+            <MathText text={activeQuestion.text} />
+          </div>
+
+          <QuestionDiagram
+            src={activeQuestion.imageUrl}
+            alt={`Question ${currentIndex + 1} diagram`}
+            zoomHint={t.study.diagramZoomHint}
+            closeLabel={t.study.closeDiagram}
+          />
 
           <fieldset className="mt-6 space-y-3">
             <legend className="sr-only">
@@ -547,7 +567,7 @@ export function OfflineRunnerPage({
                     {CHOICE_LETTERS[cIdx] ?? cIdx + 1}
                   </span>
                   <span className="text-sm sm:text-base leading-snug pt-0.5">
-                    {choice.text}
+                    <MathText text={choice.text} />
                   </span>
                 </label>
               );

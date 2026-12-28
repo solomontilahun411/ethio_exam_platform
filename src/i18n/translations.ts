@@ -379,6 +379,58 @@ export interface TranslationDict {
     openOfflineResult: string;
     offlineRunnerBanner: string;
   };
+  study: {
+    eyebrow: string;
+    pageTitleWrong: string;
+    pageTitleBookmarks: string;
+    pageSubtitleWrong: string;
+    pageSubtitleBookmarks: string;
+    tabWrong: string;
+    tabBookmarks: string;
+    backToDashboard: string;
+    loading: string;
+    emptyWrongTitle: string;
+    emptyWrongBody: string;
+    emptyBookmarksTitle: string;
+    emptyBookmarksBody: string;
+    browseExamsBtn: string;
+    streakCardTitle: string;
+    streakDays: (count: number) => string;
+    longestStreak: (count: number) => string;
+    studiedToday: string;
+    notStudiedToday: string;
+    dailyGoalTitle: string;
+    dailyGoalProgress: (done: number, target: number) => string;
+    dailyGoalMet: string;
+    dailyGoalLabel: string;
+    goalPerDay: (n: number) => string;
+    retryWrongTitle: string;
+    retryWrongBody: (count: number) => string;
+    retryWrongBtn: string;
+    bookmarksTitle: string;
+    bookmarksBody: (count: number) => string;
+    bookmarksBtn: string;
+    bookmarkBtn: string;
+    bookmarkedBtn: string;
+    checkAnswerBtn: string;
+    tryAgainBtn: string;
+    correctFeedback: string;
+    incorrectFeedback: string;
+    previousAttemptWrong: string;
+    explanationLabel: string;
+    removeBookmarkBtn: string;
+    practiceCounter: (current: number, total: number) => string;
+    diagramZoomHint: string;
+    closeDiagram: string;
+    adminDiagramLabel: string;
+    adminDiagramPlaceholder: string;
+    adminMathPreview: string;
+    adminMathHint: string;
+    guestTitle: string;
+    guestBody: string;
+    signInBtn: string;
+    summaryCorrect: (correct: number, checked: number) => string;
+  };
   gradeWord: (grade: GradeLevel) => string;
 }
 
@@ -777,7 +829,8 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       importTargetNew: 'Create new exam',
       selectExamLabel: 'Target Exam',
       uploadFileLabel: 'Choose File (.xlsx, .csv, .json)',
-      uploadHint: 'Columns: question, optionA, optionB, optionC, optionD, correct (A–D), explanation',
+      uploadHint:
+        'Columns: question, optionA, optionB, optionC, optionD, correct (A–D), explanation, imageUrl (optional)',
       pasteLabel: 'Or paste CSV / JSON content',
       pastePlaceholder:
         'question,optionA,optionB,optionC,optionD,correct,explanation\n"What is 2 + 2?",2,3,4,5,C,"Basic addition."',
@@ -842,6 +895,69 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       offlineHistoryEmpty: 'Complete an offline practice paper to review and export it as PDF anytime.',
       openOfflineResult: 'Review & PDF',
       offlineRunnerBanner: 'Offline Practice Mode — Graded locally on your device.',
+    },
+    study: {
+      eyebrow: 'Focused Revision',
+      pageTitleWrong: 'Retry Wrong Questions',
+      pageTitleBookmarks: 'Bookmarked Questions',
+      pageSubtitleWrong:
+        'Questions you missed on your most recent finalized attempts. Master them here with instant feedback and explanations.',
+      pageSubtitleBookmarks:
+        'Your saved questions for quick revision before exam day, complete with formulas and diagrams.',
+      tabWrong: 'Wrong Answers',
+      tabBookmarks: 'Bookmarks',
+      backToDashboard: 'Back to Dashboard',
+      loading: 'Loading your revision queue...',
+      emptyWrongTitle: 'No missed questions to retry',
+      emptyWrongBody:
+        'Every question from your latest completed exams is answered correctly, or you have not finished an exam yet.',
+      emptyBookmarksTitle: 'No bookmarked questions yet',
+      emptyBookmarksBody:
+        'Tap "Bookmark" during any exam or result review to save tricky questions right here.',
+      browseExamsBtn: 'Browse Exams',
+      streakCardTitle: 'Study Streak & Daily Goal',
+      streakDays: (n) => `${n} day${n === 1 ? '' : 's'}`,
+      longestStreak: (n) => `Longest: ${n} day${n === 1 ? '' : 's'}`,
+      studiedToday: 'Active today',
+      notStudiedToday: 'Practice today to keep your streak',
+      dailyGoalTitle: 'Daily Question Goal',
+      dailyGoalProgress: (done, target) => `${done} / ${target} questions today`,
+      dailyGoalMet: 'Daily goal reached',
+      dailyGoalLabel: 'Target:',
+      goalPerDay: (n) => `${n} / day`,
+      retryWrongTitle: 'Retry Wrong Questions',
+      retryWrongBody: (n) =>
+        n > 0
+          ? `${n} question${n === 1 ? '' : 's'} waiting for review from your latest attempts.`
+          : 'Great job — zero missed questions waiting in your queue.',
+      retryWrongBtn: 'Start Retry',
+      bookmarksTitle: 'Bookmarked Questions',
+      bookmarksBody: (n) =>
+        n > 0
+          ? `${n} saved question${n === 1 ? '' : 's'} ready for quick study.`
+          : 'Save tricky questions during exams or review to revisit them anytime.',
+      bookmarksBtn: 'Open Bookmarks',
+      bookmarkBtn: 'Bookmark',
+      bookmarkedBtn: 'Bookmarked',
+      checkAnswerBtn: 'Check Answer',
+      tryAgainBtn: 'Try Again',
+      correctFeedback: 'Correct! Well done.',
+      incorrectFeedback: 'Not quite — review the explanation below.',
+      previousAttemptWrong: 'Previously missed answer',
+      explanationLabel: 'Explanation',
+      removeBookmarkBtn: 'Remove Bookmark',
+      practiceCounter: (c, t) => `${c} of ${t}`,
+      diagramZoomHint: 'Click to enlarge diagram',
+      closeDiagram: 'Close diagram',
+      adminDiagramLabel: 'Diagram / Image URL (Optional)',
+      adminDiagramPlaceholder: '/diagrams/parallel-resistors.svg or https://...',
+      adminMathPreview: 'Formula Preview',
+      adminMathHint: 'Supports LaTeX formulas using $...$ (inline) or $$...$$ (block).',
+      guestTitle: 'Sign in to access revision tools',
+      guestBody:
+        'Create a student account to retry wrong answers, save bookmarked questions, and track your daily study streak.',
+      signInBtn: 'Sign In',
+      summaryCorrect: (correct, checked) => `${correct} of ${checked} checked right`,
     },
     gradeWord: (g) => `Grade ${g}`,
   },
@@ -1213,7 +1329,8 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       importTargetNew: 'አዲስ ፈተና ፍጠር',
       selectExamLabel: 'የሚጨመርበት ፈተና',
       uploadFileLabel: 'ፋይል ይምረጡ (.xlsx, .csv, .json)',
-      uploadHint: 'ዓምዶች፦ question, optionA, optionB, optionC, optionD, correct (A–D), explanation',
+      uploadHint:
+        'ዓምዶች፦ question, optionA, optionB, optionC, optionD, correct (A–D), explanation, imageUrl (አማራጭ)',
       pasteLabel: 'ወይም የCSV / JSON ጽሑፍ ይለጥፉ',
       pastePlaceholder:
         'question,optionA,optionB,optionC,optionD,correct,explanation\n"2 + 2 ስንት ነው?",2,3,4,5,C,"መሠረታዊ መደመር።"',
@@ -1278,6 +1395,69 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       offlineHistoryEmpty: 'ውጤቱን ለማየት እና በPDF ለማውረድ የኦፍላይን ፈተና ይለማመዱ።',
       openOfflineResult: 'ውጤት እና PDF',
       offlineRunnerBanner: 'የኦፍላይን ልምምድ — ውጤቱ በቀጥታ በመሣሪያዎ ላይ ይታረማል።',
+    },
+    study: {
+      eyebrow: 'ትኩረት ያለው ክለሳ',
+      pageTitleWrong: 'የተሳሳቱ ጥያቄዎች ክለሳ',
+      pageTitleBookmarks: 'Bookmark የተደረጉ ጥያቄዎች',
+      pageSubtitleWrong:
+        'በቅርብ ጊዜ ፈተናዎችዎ ላይ የተሳሳቱትን ጥያቄዎች ብቻ በፈጣን ማብራሪያ እንደገና ይለማመዱ።',
+      pageSubtitleBookmarks:
+        'ከፈተና ቀን በፊት በቀላሉ ለመከለስ ያስቀመጧቸው ጥያቄዎች ከቀመሮችና ዲያግራሞች ጋር።',
+      tabWrong: 'የተሳሳቱ ጥያቄዎች',
+      tabBookmarks: 'Bookmarks',
+      backToDashboard: 'ወደ ዳሽቦርድ ተመለስ',
+      loading: 'የክለሳ ጥያቄዎች በመጫን ላይ ናቸው...',
+      emptyWrongTitle: 'እንደገና የሚሠራ የተሳሳተ ጥያቄ የለም',
+      emptyWrongBody:
+        'በቅርብ ጊዜ በጨረሷቸው ፈተናዎች ውስጥ ሁሉንም ጥያቄዎች በትክክል መልሰዋል ወይም ገና ፈተና አላጠናቀቁም።',
+      emptyBookmarksTitle: 'ገና Bookmark የተደረገ ጥያቄ የለም',
+      emptyBookmarksBody:
+        'በፈተና ወይም በውጤት ግምገማ ወቅት ከባድ ጥያቄዎችን ለማስቀመጥ "Bookmark" የሚለውን ይጫኑ።',
+      browseExamsBtn: 'ፈተናዎችን እይ',
+      streakCardTitle: 'የጥናት ተከታታይነት እና ዕለታዊ ዒላማ',
+      streakDays: (n) => `${n} ቀን`,
+      longestStreak: (n) => `ረጅሙ፦ ${n} ቀን`,
+      studiedToday: 'ዛሬ ተለማምደዋል',
+      notStudiedToday: 'ተከታታይነትዎን ለመጠበቅ ዛሬ ይለማመዱ',
+      dailyGoalTitle: 'ዕለታዊ የጥያቄ ዒላማ',
+      dailyGoalProgress: (done, target) => `ዛሬ ${done} / ${target} ጥያቄዎች`,
+      dailyGoalMet: 'የዛሬ ዒላማዎ ተሳክቷል',
+      dailyGoalLabel: 'ዒላማ፦',
+      goalPerDay: (n) => `${n} / ቀን`,
+      retryWrongTitle: 'የተሳሳቱ ጥያቄዎች ክለሳ',
+      retryWrongBody: (n) =>
+        n > 0
+          ? `ከቅርብ ፈተናዎችዎ እንደገና ለመከለስ ${n} ጥያቄዎች አሉ።`
+          : 'በጣም ጥሩ — የሚከለስ የተሳሳተ ጥያቄ የለም።',
+      retryWrongBtn: 'ክለሳ ጀምር',
+      bookmarksTitle: 'Bookmark የተደረጉ ጥያቄዎች',
+      bookmarksBody: (n) =>
+        n > 0
+          ? `ለፈጣን ክለሳ ${n} የተቀመጡ ጥያቄዎች አሉ።`
+          : 'አስቸጋሪ ጥያቄዎችን በፈተና ወይም ግምገማ ወቅት Bookmark በማድረግ እዚህ ያስቀምጡ።',
+      bookmarksBtn: 'Bookmarks ክፈት',
+      bookmarkBtn: 'Bookmark',
+      bookmarkedBtn: 'ተቀምጧል',
+      checkAnswerBtn: 'መልስ አረጋግጥ',
+      tryAgainBtn: 'እንደገና ሞክር',
+      correctFeedback: 'ትክክል! በጣም ጥሩ።',
+      incorrectFeedback: 'ትክክል አይደለም — ከታች ያለውን ማብራሪያ ይመልከቱ።',
+      previousAttemptWrong: 'በፊት የተሳሳቱት መልስ',
+      explanationLabel: 'ማብራሪያ',
+      removeBookmarkBtn: 'Bookmark አስወግድ',
+      practiceCounter: (c, t) => `${c} ከ ${t}`,
+      diagramZoomHint: 'ዲያግራሙን ለማጉላት ይጫኑ',
+      closeDiagram: 'ዲያግራም ዝጋ',
+      adminDiagramLabel: 'የዲያግራም / ምስል URL (አማራጭ)',
+      adminDiagramPlaceholder: '/diagrams/parallel-resistors.svg ወይም https://...',
+      adminMathPreview: 'የቀመር ቅድመ-ዕይታ',
+      adminMathHint: 'በ$...$ ወይም $$...$$ የLaTeX ቀመሮችን መጻፍ ይቻላል።',
+      guestTitle: 'የክለሳ መሣሪያዎችን ለመጠቀም ይግቡ',
+      guestBody:
+        'የተሳሳቱ ጥያቄዎችን እንደገና ለመለማመድ፣ Bookmark ለማስቀመጥ እና ዕለታዊ የጥናት ተከታታይነትዎን ለመከታተል ይግቡ።',
+      signInBtn: 'ግባ',
+      summaryCorrect: (correct, checked) => `ከ${checked} የተረጋገጡ ${correct} ትክክል`,
     },
     gradeWord: (g) => `${g}ኛ ክፍል`,
   },

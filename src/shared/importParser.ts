@@ -1,8 +1,11 @@
+import { isSafeImageUrl } from './mathContent';
+
 export interface NormalizedImportedQuestion {
   text: string;
   choices: string[];
   correctIndex: number;
   explanation: string;
+  imageUrl?: string | null;
 }
 
 export interface RowImportError {
@@ -228,11 +231,16 @@ export function normalizeQuestionRecords(records: unknown[]): BulkImportParseRes
     const explanationRaw = getField(rec, ['explanation', 'rationale', 'note', 'reason']);
     const explanation = explanationRaw !== undefined ? String(explanationRaw).trim() : '';
 
+    const imageRaw = getField(rec, ['imageUrl', 'image_url', 'diagram', 'image', 'diagramUrl']);
+    const candidateImage = imageRaw !== undefined ? String(imageRaw).trim() : '';
+    const imageUrl = candidateImage && isSafeImageUrl(candidateImage) ? candidateImage : null;
+
     questions.push({
       text,
       choices,
       correctIndex,
       explanation,
+      imageUrl,
     });
   }
 

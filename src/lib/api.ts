@@ -11,6 +11,8 @@ import type {
   ExamSummary,
   GradeLevel,
   SafeUser,
+  StudyOverviewData,
+  StudyQuestionItem,
   Subject,
 } from '../shared/examLogic';
 import type { OfflineExamPack } from '../shared/offlineLogic';
@@ -207,6 +209,7 @@ export async function createExam(payload: {
   questions: Array<{
     text: string;
     explanation: string;
+    imageUrl?: string | null;
     choices: string[];
     correctIndex: number;
   }>;
@@ -256,6 +259,7 @@ export async function bulkImportQuestions(
   questions: Array<{
     text: string;
     explanation: string;
+    imageUrl?: string | null;
     choices: string[];
     correctIndex: number;
   }>,
@@ -269,4 +273,44 @@ export async function bulkImportQuestions(
 export async function fetchAdminAnalytics(): Promise<AdminAnalyticsData> {
   const data = await apiRequest<{ analytics: AdminAnalyticsData }>('/api/admin/analytics');
   return data.analytics;
+}
+
+export async function fetchStudyOverview(): Promise<StudyOverviewData> {
+  const data = await apiRequest<{ overview: StudyOverviewData }>('/api/study/overview');
+  return data.overview;
+}
+
+export async function updateDailyGoal(dailyGoal: number): Promise<{ dailyGoal: number }> {
+  return apiRequest<{ dailyGoal: number }>('/api/study/daily-goal', {
+    method: 'PUT',
+    body: JSON.stringify({ dailyGoal }),
+  });
+}
+
+export async function fetchBookmarks(): Promise<StudyQuestionItem[]> {
+  const data = await apiRequest<{ items: StudyQuestionItem[] }>('/api/study/bookmarks');
+  return data.items;
+}
+
+export async function toggleBookmark(
+  examId: number,
+  questionId: number,
+): Promise<{ bookmarked: boolean; bookmarkedCount: number; questionId: number }> {
+  return apiRequest('/api/study/bookmarks', {
+    method: 'POST',
+    body: JSON.stringify({ examId, questionId }),
+  });
+}
+
+export async function removeBookmark(
+  questionId: number,
+): Promise<{ bookmarked: boolean; bookmarkedCount: number; questionId: number }> {
+  return apiRequest(`/api/study/bookmarks/${questionId}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function fetchWrongAnswers(): Promise<StudyQuestionItem[]> {
+  const data = await apiRequest<{ items: StudyQuestionItem[] }>('/api/study/wrong-answers');
+  return data.items;
 }

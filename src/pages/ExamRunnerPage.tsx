@@ -3,13 +3,21 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Bookmark,
   Check,
   Clock,
   Flag,
 } from 'lucide-react';
+import { MathText, QuestionDiagram } from '../components/MathText';
 import { useLanguage } from '../i18n/LanguageContext';
 import { translateSubjectName } from '../i18n/translations';
-import { fetchAttempt, saveAttemptAnswer, submitAttempt } from '../lib/api';
+import {
+  fetchAttempt,
+  fetchStudyOverview,
+  saveAttemptAnswer,
+  submitAttempt,
+  toggleBookmark,
+} from '../lib/api';
 import {
   formatDuration,
   type ActiveAttemptPayload,
@@ -33,6 +41,8 @@ export function ExamRunnerPage({
   const [data, setData] = useState<ActiveAttemptPayload | null>(null);
   const [answersMap, setAnswersMap] = useState<Record<number, number>>({});
   const [flagged, setFlagged] = useState<Record<number, boolean>>({});
+  const [bookmarkedIds, setBookmarkedIds] = useState<Set<number>>(new Set());
+  const [bookmarkBusyId, setBookmarkBusyId] = useState<number | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [remainingSeconds, setRemainingSeconds] = useState<number>(0);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
@@ -67,6 +77,13 @@ export function ExamRunnerPage({
         setAnswersMap(initialMap);
         answersRef.current = initialMap;
         setRemainingSeconds(payload.remainingSeconds);
+        void fetchStudyOverview()
+          .then((overview) => {
+            if (active) setBookmarkedIds(new Set(overview.bookmarkedQuestionIds));
+          })
+          .catch(() => {
+            // Non-blocking: bookmarks still work on toggle.
+          });
       })
       .catch((err) => {
         if (active) setError(err instanceof Error ? err.message : 'Unable to load exam attempt.');
@@ -135,6 +152,24 @@ export function ExamRunnerPage({
 
   const toggleFlag = (questionId: number) => {
     setFlagged((prev) => ({ ...prev, [questionId]: !prev[questionId] }));
+  };
+
+  const handleToggleBookmark = async (questionId: number) => {
+    if (!data || bookmarkBusyId === questionId) return;
+    setBookmarkBusyId(questionId);
+    try {
+      const res = await toggleBookmark(data.exam.id, questionId);
+      setBookmarkedIds((prev) => {
+        const next = new Set(prev);
+        if (res.bookmarked) next.add(questionId);
+        else next.delete(questionId);
+        return next;
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to update bookmark.');
+    } finally {
+      setBookmarkBusyId(null);
+    }
   };
 
   if (loading) {
@@ -248,6 +283,24 @@ export function ExamRunnerPage({
               )}
               <button
                 type="button"
+                aria-pressed={bookmarkedIds.has(activeQuestion.id)}
+                disabled={bookmarkBusyId === activeQuestion.id}
+                onClick={() => handleToggleBookmark(activeQuestion.id)}
+                className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-md border transition-colors cursor-pointer disabled:opacity-60 ${
+                  bookmarkedIds.has(activeQuestion.id)
+                    ? 'bg-[#e8f2ec] border-[#15623a] text-[#15623a]'
+                    : 'bg-white border-[#cfd6cc] text-[#4b5850] hover:border-[#16201a]'
+                }`}
+              >
+                <Bookmark
+                  className={`w-3.5 h-3.5 ${bookmarkedIds.has(activeQuestion.id) ? 'fill-current' : ''}`}
+                />
+                {bookmarkedIds.has(activeQuestion.id)
+                  ? t.study.bookmarkedBtn
+                  : t.study.bookmarkBtn}
+              </button>
+              <button
+                type="button"
                 aria-pressed={Boolean(flagged[activeQuestion.id])}
                 onClick={() => toggleFlag(activeQuestion.id)}
                 className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-md border transition-colors cursor-pointer ${
@@ -262,9 +315,16 @@ export function ExamRunnerPage({
             </div>
           </div>
 
-          <p className="mt-6 text-lg font-medium text-[#16201a] leading-relaxed">
-            {activeQuestion.text}
-          </p>
+          <div className="mt-6 text-lg font-medium text-[#16201a] leading-relaxed">
+            <MathText text={activeQuestion.text} />
+          </div>
+
+          <QuestionDiagram
+            src={activeQuestion.imageUrl}
+            alt={`Question ${currentIndex + 1} diagram`}
+            zoomHint={t.study.diagramZoomHint}
+            closeLabel={t.study.closeDiagram}
+          />
 
           <fieldset className="mt-6 space-y-3">
             <legend className="sr-only">Choose one answer for question {currentIndex + 1}</legend>
@@ -296,7 +356,9 @@ export function ExamRunnerPage({
                   >
                     {CHOICE_LETTERS[cIdx] ?? cIdx + 1}
                   </span>
-                  <span className="text-sm sm:text-base leading-snug pt-0.5">{choice.text}</span>
+                  <span className="text-sm sm:text-base leading-snug pt-0.5">
+                    <MathText text={choice.text} />
+                  </span>
                 </label>
               );
             })}

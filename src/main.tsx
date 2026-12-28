@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import App from './App.tsx';
 import { LanguageProvider } from './i18n/LanguageContext';
+import 'katex/dist/katex.min.css';
 import './index.css';
 
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {

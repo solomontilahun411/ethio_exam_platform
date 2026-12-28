@@ -1,4 +1,4 @@
-import { ArrowRight, PlayCircle } from 'lucide-react';
+import { ArrowRight, Bookmark, Flame, PlayCircle, RotateCcw, Target } from 'lucide-react';
 import type { AppRoute } from '../components/Navbar';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
@@ -9,22 +9,30 @@ import {
   getScoreBandLabel,
   type DashboardData,
   type SafeUser,
+  type StudyOverviewData,
 } from '../shared/examLogic';
+import { computeDailyGoalProgress } from '../shared/studyLogic';
 
 interface DashboardPageProps {
   user: SafeUser | null;
   dashboard: DashboardData | null;
+  studyOverview: StudyOverviewData | null;
   loading: boolean;
   error: string;
   onNavigate: (next: AppRoute) => void;
+  onUpdateDailyGoal: (goal: number) => Promise<void>;
 }
+
+const DAILY_GOAL_OPTIONS = [5, 10, 15, 20, 30];
 
 export function DashboardPage({
   user,
   dashboard,
+  studyOverview,
   loading,
   error,
   onNavigate,
+  onUpdateDailyGoal,
 }: DashboardPageProps) {
   const { lang, t } = useLanguage();
 
@@ -119,6 +127,152 @@ export function DashboardPage({
               </p>
             </div>
           </div>
+
+          {/* Study Streak, Daily Goal & Focused Revision Tools */}
+          {studyOverview && (() => {
+            const goalProgress = computeDailyGoalProgress(
+              studyOverview.questionsToday,
+              studyOverview.dailyGoal,
+            );
+            return (
+              <section className="mt-8 grid lg:grid-cols-12 gap-5 items-stretch">
+                {/* Streak & Daily Goal */}
+                <div className="lg:col-span-6 bg-white border border-[#dde2d9] rounded-xl p-6 flex flex-col justify-between gap-5">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                      <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#a66906]">
+                        <Flame className="w-4 h-4" aria-hidden="true" />
+                        {t.study.streakCardTitle}
+                      </p>
+                      <p className="font-mono tabular-nums text-3xl font-bold text-[#16201a] mt-1">
+                        {t.study.streakDays(studyOverview.currentStreak)}
+                      </p>
+                      <p className="text-xs text-[#66736b] mt-0.5 tabular-nums">
+                        {t.study.longestStreak(studyOverview.longestStreak)} ·{' '}
+                        {studyOverview.studiedToday
+                          ? t.study.studiedToday
+                          : t.study.notStudiedToday}
+                      </p>
+                    </div>
+
+                    {/* Last 7 days calendar blocks */}
+                    <div className="flex items-center gap-1.5" aria-label="Last 7 days activity">
+                      {studyOverview.activeDaysLast7.map((day) => (
+                        <div key={day.date} className="flex flex-col items-center gap-1">
+                          <span
+                            title={`${day.date}${day.active ? ' (active)' : ''}`}
+                            className={`w-7 h-7 rounded-md border flex items-center justify-center text-[11px] font-semibold ${
+                              day.active
+                                ? 'bg-[#15623a] border-[#15623a] text-white'
+                                : 'bg-[#f7f8f5] border-[#dde2d9] text-[#66736b]'
+                            }`}
+                          >
+                            {day.label}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Daily Question Goal Progress */}
+                  <div className="pt-4 border-t border-[#eff2ec]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#16201a]">
+                        <Target className="w-3.5 h-3.5 text-[#15623a]" aria-hidden="true" />
+                        {t.study.dailyGoalProgress(
+                          goalProgress.completed,
+                          goalProgress.target,
+                        )}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        {goalProgress.goalMet && (
+                          <span className="font-semibold text-[#15623a]">
+                            {t.study.dailyGoalMet}
+                          </span>
+                        )}
+                        <label
+                          htmlFor="daily-goal-select"
+                          className="text-[#66736b] sr-only sm:not-sr-only"
+                        >
+                          {t.study.dailyGoalLabel}
+                        </label>
+                        <select
+                          id="daily-goal-select"
+                          value={studyOverview.dailyGoal}
+                          onChange={(e) => void onUpdateDailyGoal(Number(e.target.value))}
+                          className="px-2 py-1 text-xs font-mono tabular-nums bg-[#f7f8f5] border border-[#cfd6cc] rounded text-[#16201a] focus:border-[#15623a] focus:outline-none cursor-pointer"
+                        >
+                          {DAILY_GOAL_OPTIONS.map((opt) => (
+                            <option key={opt} value={opt}>
+                              {t.study.goalPerDay(opt)}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                    <div className="mt-2 h-2.5 w-full bg-[#eff2ec] rounded-sm overflow-hidden">
+                      <div
+                        className="h-full bg-[#15623a] transition-all duration-300"
+                        style={{ width: `${goalProgress.percent}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Retry Wrong Answers Card */}
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ page: 'study', mode: 'wrong' })}
+                  className="lg:col-span-3 text-left bg-white border border-[#dde2d9] hover:border-[#a66906] rounded-xl p-6 flex flex-col justify-between gap-4 transition-colors cursor-pointer"
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <RotateCcw className="w-5 h-5 text-[#a66906]" aria-hidden="true" />
+                      <span className="font-mono tabular-nums text-2xl font-bold text-[#16201a]">
+                        {studyOverview.wrongQuestionsCount}
+                      </span>
+                    </div>
+                    <h2 className="font-display text-lg font-bold text-[#16201a] mt-3">
+                      {t.study.retryWrongTitle}
+                    </h2>
+                    <p className="text-xs text-[#4b5850] mt-1 leading-relaxed">
+                      {t.study.retryWrongBody(studyOverview.wrongQuestionsCount)}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#a66906]">
+                    {t.study.retryWrongBtn}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </button>
+
+                {/* Bookmarks Card */}
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ page: 'study', mode: 'bookmarks' })}
+                  className="lg:col-span-3 text-left bg-white border border-[#dde2d9] hover:border-[#15623a] rounded-xl p-6 flex flex-col justify-between gap-4 transition-colors cursor-pointer"
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <Bookmark className="w-5 h-5 text-[#15623a]" aria-hidden="true" />
+                      <span className="font-mono tabular-nums text-2xl font-bold text-[#16201a]">
+                        {studyOverview.bookmarkedCount}
+                      </span>
+                    </div>
+                    <h2 className="font-display text-lg font-bold text-[#16201a] mt-3">
+                      {t.study.bookmarksTitle}
+                    </h2>
+                    <p className="text-xs text-[#4b5850] mt-1 leading-relaxed">
+                      {t.study.bookmarksBody(studyOverview.bookmarkedCount)}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#15623a]">
+                    {t.study.bookmarksBtn}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </button>
+              </section>
+            );
+          })()}
 
           {dashboard.totalAttempts === 0 ? (
             <section className="mt-8 bg-white border border-[#dde2d9] rounded-xl p-10 text-center">

@@ -10,6 +10,7 @@ export interface OfflineQuestion {
   id: number;
   order: number;
   text: string;
+  imageUrl?: string | null;
   explanation: string;
   correctChoiceId: number;
   choices: PublicChoice[];
@@ -84,6 +85,7 @@ export function gradeOfflineAttempt(params: {
       questionId: q.id,
       order: q.order,
       question: q.text,
+      imageUrl: q.imageUrl ?? null,
       choices: q.choices.map((c) => ({ id: c.id, text: c.text })),
       selectedChoiceId,
       correctChoiceId: correctChoice?.id ?? q.correctChoiceId,

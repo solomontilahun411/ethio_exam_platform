@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
+  Bookmark,
   CheckCircle2,
   CircleSlash,
   Printer,
   RotateCcw,
   XCircle,
 } from 'lucide-react';
+import { MathText, QuestionDiagram } from '../components/MathText';
 import type { AppRoute } from '../components/Navbar';
 import { PrintableResultReport } from '../components/PrintableResultReport';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -14,7 +16,12 @@ import {
   getTranslatedScoreBand,
   translateSubjectName,
 } from '../i18n/translations';
-import { fetchAttemptResult, startExamAttempt } from '../lib/api';
+import {
+  fetchAttemptResult,
+  fetchStudyOverview,
+  startExamAttempt,
+  toggleBookmark,
+} from '../lib/api';
 import {
   formatDuration,
   getScoreBandLabel,
@@ -43,6 +50,8 @@ export function ResultReviewPage({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [retaking, setRetaking] = useState(false);
+  const [bookmarkedIds, setBookmarkedIds] = useState<Set<number>>(new Set());
+  const [bookmarkBusyId, setBookmarkBusyId] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -50,7 +59,15 @@ export function ResultReviewPage({
     setError('');
     fetchAttemptResult(attemptId)
       .then((res) => {
-        if (active) setResult(res);
+        if (!active) return;
+        setResult(res);
+        void fetchStudyOverview()
+          .then((overview) => {
+            if (active) setBookmarkedIds(new Set(overview.bookmarkedQuestionIds));
+          })
+          .catch(() => {
+            // Non-blocking
+          });
       })
       .catch((err) => {
         if (active) setError(err instanceof Error ? err.message : 'Unable to load results.');
@@ -62,6 +79,24 @@ export function ResultReviewPage({
       active = false;
     };
   }, [attemptId]);
+
+  const handleToggleBookmark = async (questionId: number) => {
+    if (!result || bookmarkBusyId === questionId) return;
+    setBookmarkBusyId(questionId);
+    try {
+      const res = await toggleBookmark(result.examId, questionId);
+      setBookmarkedIds((prev) => {
+        const next = new Set(prev);
+        if (res.bookmarked) next.add(questionId);
+        else next.delete(questionId);
+        return next;
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to update bookmark.');
+    } finally {
+      setBookmarkBusyId(null);
+    }
+  };
 
   const handleRetake = async () => {
     if (!result) return;
@@ -136,14 +171,14 @@ export function ResultReviewPage({
 
       {/* Summary Banner */}
       <section className="bg-white border border-[#dde2d9] rounded-xl p-6 sm:p-8">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+        <div className="space-y-5">
           <div>
             <p className="text-xs text-[#66736b]">
               {t.gradeWord(result.grade)} ·{' '}
               {translateSubjectName(result.subjectName, lang)} · {result.year} ·{' '}
               {result.status === 'expired' ? t.result.expiredAuto : t.result.submitted}
             </p>
-            <h1 className="font-display text-3xl font-bold text-[#16201a] mt-1">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#16201a] mt-1 leading-tight">
               {result.examTitle}
             </h1>
             <p className="text-sm text-[#4b5850] mt-2">
@@ -162,7 +197,7 @@ export function ResultReviewPage({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={handlePrintPdf}
@@ -187,6 +222,16 @@ export function ResultReviewPage({
             >
               {t.result.moreGradeExams(result.grade)}
             </button>
+            {result.incorrectAnswers > 0 && (
+              <button
+                type="button"
+                onClick={() => onNavigate({ page: 'study', mode: 'wrong' })}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-[#a66906] bg-[#fdf5e4] border border-[#eccb87] rounded-md hover:bg-[#faebc9] cursor-pointer"
+              >
+                <RotateCcw className="w-4 h-4" />
+                {t.study.retryWrongTitle}
+              </button>
+            )}
           </div>
         </div>
 
@@ -278,27 +323,55 @@ export function ResultReviewPage({
                 <span className="font-mono tabular-nums text-xs font-semibold text-[#66736b]">
                   {t.result.questionLabel(item.order)}
                 </span>
-                {item.isCorrect ? (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#15623a]">
-                    <CheckCircle2 className="w-4 h-4" />
-                    {t.result.statusCorrect}
-                  </span>
-                ) : item.isAnswered ? (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#b42318]">
-                    <XCircle className="w-4 h-4" />
-                    {t.result.statusIncorrect}
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#a66906]">
-                    <CircleSlash className="w-4 h-4" />
-                    {t.result.statusUnanswered}
-                  </span>
-                )}
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    aria-pressed={bookmarkedIds.has(item.questionId)}
+                    disabled={bookmarkBusyId === item.questionId}
+                    onClick={() => handleToggleBookmark(item.questionId)}
+                    className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-md border transition-colors cursor-pointer disabled:opacity-60 ${
+                      bookmarkedIds.has(item.questionId)
+                        ? 'bg-[#e8f2ec] border-[#15623a] text-[#15623a]'
+                        : 'bg-white border-[#cfd6cc] text-[#4b5850] hover:border-[#16201a]'
+                    }`}
+                  >
+                    <Bookmark
+                      className={`w-3.5 h-3.5 ${bookmarkedIds.has(item.questionId) ? 'fill-current' : ''}`}
+                    />
+                    {bookmarkedIds.has(item.questionId)
+                      ? t.study.bookmarkedBtn
+                      : t.study.bookmarkBtn}
+                  </button>
+                  {item.isCorrect ? (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#15623a]">
+                      <CheckCircle2 className="w-4 h-4" />
+                      {t.result.statusCorrect}
+                    </span>
+                  ) : item.isAnswered ? (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#b42318]">
+                      <XCircle className="w-4 h-4" />
+                      {t.result.statusIncorrect}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#a66906]">
+                      <CircleSlash className="w-4 h-4" />
+                      {t.result.statusUnanswered}
+                    </span>
+                  )}
+                </div>
               </div>
 
               <h3 className="font-sans text-base font-semibold text-[#16201a] mt-4 leading-relaxed">
-                {item.question}
+                <MathText text={item.question} />
               </h3>
+
+              <QuestionDiagram
+                src={item.imageUrl}
+                alt={`${t.result.questionLabel(item.order)} diagram`}
+                zoomHint={t.study.diagramZoomHint}
+                closeLabel={t.study.closeDiagram}
+                compact
+              />
 
               <div className="mt-4 grid sm:grid-cols-2 gap-3 text-sm">
                 <div className="p-3 rounded-md bg-[#f7f8f5] border border-[#dde2d9]">
@@ -312,13 +385,17 @@ export function ResultReviewPage({
                           : 'text-[#66736b]'
                     }`}
                   >
-                    {item.yourAnswer ?? t.result.noAnswerSelected}
+                    {item.yourAnswer ? (
+                      <MathText text={item.yourAnswer} />
+                    ) : (
+                      t.result.noAnswerSelected
+                    )}
                   </p>
                 </div>
                 <div className="p-3 rounded-md bg-[#e8f2ec] border border-[#c3dccd]">
                   <p className="text-xs text-[#3b5d49] mb-1">{t.result.correctAnswer}</p>
                   <p className="font-medium text-[#16201a]">
-                    {item.correctAnswer ?? '—'}
+                    {item.correctAnswer ? <MathText text={item.correctAnswer} /> : '—'}
                   </p>
                 </div>
               </div>
@@ -328,7 +405,9 @@ export function ResultReviewPage({
                   <p className="text-xs font-semibold text-[#16201a] mb-1">
                     {t.result.explanation}
                   </p>
-                  <p className="text-sm text-[#4b5850] leading-relaxed">{item.explanation}</p>
+                  <p className="text-sm text-[#4b5850] leading-relaxed">
+                    <MathText text={item.explanation} />
+                  </p>
                 </div>
               )}
             </article>

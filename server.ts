@@ -32,9 +32,13 @@ import {
   type GradeLevel,
   type ResultQuestionDetail,
   type SafeUser,
+  type StudyOverviewData,
+  type StudyQuestionItem,
   type Subject,
   type UserRole,
 } from './src/shared/examLogic';
+import { isSafeImageUrl } from './src/shared/mathContent';
+import { computeStudyStreak } from './src/shared/studyLogic';
 
 interface StoredUser {
   id: number;
@@ -65,6 +69,13 @@ interface StoredAttempt {
   answers: StoredAttemptAnswer[];
 }
 
+interface StoredBookmark {
+  userId: number;
+  examId: number;
+  questionId: number;
+  createdAt: string;
+}
+
 interface DatabaseState {
   seedVersion?: number;
   nextUserId: number;
@@ -78,9 +89,11 @@ interface DatabaseState {
   subjects: StoredSubject[];
   exams: StoredExam[];
   attempts: StoredAttempt[];
+  bookmarks?: StoredBookmark[];
+  dailyGoals?: Record<number, number>;
 }
 
-const CURRENT_SEED_VERSION = 2;
+const CURRENT_SEED_VERSION = 3;
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 const DB_PATH = path.resolve(DATA_DIR, 'db.json');
@@ -173,6 +186,8 @@ function createInitialDb(): DatabaseState {
     subjects: seed.subjects,
     exams: seed.exams,
     attempts: [],
+    bookmarks: [],
+    dailyGoals: {},
   };
 }
 
@@ -239,6 +254,41 @@ function migrateSeedIfNeeded(state: DatabaseState): boolean {
       id: newId,
       questions: clonedQuestions,
     });
+    changed = true;
+  }
+
+  // Seed v3: Upgrade original Grade 12 Math/Physics/Chemistry questions with LaTeX & diagrams
+  for (const seedExam of seed.exams) {
+    if (seedExam.id > 3) continue;
+    const target = state.exams.find(
+      (e) =>
+        e.id === seedExam.id ||
+        e.title.toLowerCase() === seedExam.title.toLowerCase(),
+    );
+    if (!target) continue;
+    for (const seedQ of seedExam.questions) {
+      const targetQ = target.questions.find((q) => q.order === seedQ.order);
+      if (!targetQ) continue;
+      if (targetQ.text !== seedQ.text || targetQ.imageUrl !== seedQ.imageUrl) {
+        targetQ.text = seedQ.text;
+        targetQ.explanation = seedQ.explanation;
+        targetQ.imageUrl = seedQ.imageUrl ?? null;
+        if (targetQ.choices.length === seedQ.choices.length) {
+          seedQ.choices.forEach((sc, idx) => {
+            targetQ.choices[idx].text = sc.text;
+          });
+        }
+        changed = true;
+      }
+    }
+  }
+
+  if (!Array.isArray(state.bookmarks)) {
+    state.bookmarks = [];
+    changed = true;
+  }
+  if (!state.dailyGoals || typeof state.dailyGoals !== 'object') {
+    state.dailyGoals = {};
     changed = true;
   }
 
@@ -326,6 +376,7 @@ function toExamDetail(exam: StoredExam): ExamDetail {
         id: q.id,
         order: q.order,
         text: q.text,
+        imageUrl: q.imageUrl ?? null,
         // Never leak isCorrect or explanation before exam submission.
         choices: q.choices.map((c) => ({ id: c.id, text: c.text })),
       })),
@@ -468,6 +519,7 @@ function buildResultPayload(attempt: StoredAttempt, exam: StoredExam): AttemptRe
         questionId: q.id,
         order: q.order,
         question: q.text,
+        imageUrl: q.imageUrl ?? null,
         choices: q.choices.map((c) => ({ id: c.id, text: c.text })),
         selectedChoiceId,
         correctChoiceId: correctChoice?.id ?? null,
@@ -780,6 +832,7 @@ async function startServer() {
             id: q.id,
             order: q.order,
             text: q.text,
+            imageUrl: q.imageUrl ?? null,
             explanation: q.explanation,
             correctChoiceId: correctChoice?.id ?? q.choices[0]?.id ?? 0,
             choices: q.choices.map((c) => ({ id: c.id, text: c.text })),
@@ -858,11 +911,15 @@ async function startServer() {
         return;
       }
 
+      const rawImage = typeof qRaw.imageUrl === 'string' ? qRaw.imageUrl.trim() : '';
+      const imageUrl = rawImage && isSafeImageUrl(rawImage) ? rawImage : null;
+
       storedQuestions.push({
         id: db.nextQuestionId++,
         order: i + 1,
         text: qText,
         explanation,
+        imageUrl,
         choices,
       });
     }
@@ -931,6 +988,7 @@ async function startServer() {
             order: q.order,
             text: q.text,
             explanation: q.explanation,
+            imageUrl: q.imageUrl ?? null,
             choices: q.choices.map((c) => c.text),
             correctIndex: correctIdx,
           };
@@ -1026,11 +1084,20 @@ async function startServer() {
           return;
         }
 
+        const rawImage = typeof qRaw.imageUrl === 'string' ? qRaw.imageUrl.trim() : '';
+        const imageUrl =
+          qRaw.imageUrl === undefined
+            ? existingQ?.imageUrl ?? null
+            : rawImage && isSafeImageUrl(rawImage)
+              ? rawImage
+              : null;
+
         nextQuestions.push({
           id: existingQ?.id ?? db.nextQuestionId++,
           order: i + 1,
           text: qText,
           explanation,
+          imageUrl,
           choices,
         });
       }
@@ -1124,11 +1191,15 @@ async function startServer() {
           return;
         }
 
+        const rawImage = typeof qRaw.imageUrl === 'string' ? qRaw.imageUrl.trim() : '';
+        const imageUrl = rawImage && isSafeImageUrl(rawImage) ? rawImage : null;
+
         toAppend.push({
           id: db.nextQuestionId++,
           order: nextOrderStart + i,
           text: qText,
           explanation,
+          imageUrl,
           choices,
         });
       }
@@ -1508,6 +1579,259 @@ async function startServer() {
     res.json({
       dashboard: computeDashboardMetrics(summaries, examsById, subjectsById),
     });
+  });
+
+  // ---------- STUDY STREAK, DAILY GOAL, BOOKMARKS & WRONG-ANSWER RETRY ----------
+  function findQuestionWithExam(questionId: number): { exam: StoredExam; question: StoredExam['questions'][number] } | null {
+    for (const exam of db.exams) {
+      const question = exam.questions.find((q) => q.id === questionId);
+      if (question) {
+        return { exam, question };
+      }
+    }
+    return null;
+  }
+
+  function getUserBookmarks(userId: number): StoredBookmark[] {
+    return (db.bookmarks ?? []).filter((b) => b.userId === userId);
+  }
+
+  function getUserWrongQuestionEntries(userId: number): Array<{
+    exam: StoredExam;
+    question: StoredExam['questions'][number];
+    selectedChoiceId: number;
+    submittedAt: string;
+  }> {
+    const finalizedAttempts = db.attempts
+      .filter((a) => a.studentId === userId && a.status !== 'in_progress')
+      .sort((a, b) => {
+        const aTime = Date.parse(a.submittedAt ?? a.startedAt) || 0;
+        const bTime = Date.parse(b.submittedAt ?? b.startedAt) || 0;
+        return bTime - aTime;
+      });
+
+    const latestByQuestion = new Map<
+      number,
+      {
+        exam: StoredExam;
+        question: StoredExam['questions'][number];
+        selectedChoiceId: number;
+        isCorrect: boolean;
+        submittedAt: string;
+      }
+    >();
+
+    for (const attempt of finalizedAttempts) {
+      const exam = db.exams.find((e) => e.id === attempt.examId);
+      if (!exam) continue;
+      for (const ans of attempt.answers) {
+        if (latestByQuestion.has(ans.questionId)) continue;
+        const question = exam.questions.find((q) => q.id === ans.questionId);
+        if (!question) continue;
+        const chosen = question.choices.find((c) => c.id === ans.selectedChoiceId);
+        latestByQuestion.set(ans.questionId, {
+          exam,
+          question,
+          selectedChoiceId: ans.selectedChoiceId,
+          isCorrect: Boolean(chosen?.isCorrect),
+          submittedAt: attempt.submittedAt ?? attempt.startedAt,
+        });
+      }
+    }
+
+    return Array.from(latestByQuestion.values())
+      .filter((entry) => !entry.isCorrect)
+      .map(({ exam, question, selectedChoiceId, submittedAt }) => ({
+        exam,
+        question,
+        selectedChoiceId,
+        submittedAt,
+      }));
+  }
+
+  function toStudyQuestionItem(
+    exam: StoredExam,
+    question: StoredExam['questions'][number],
+    bookmarkedIds: Set<number>,
+    extra?: { yourLastChoiceId?: number | null; savedAt?: string },
+  ): StudyQuestionItem | null {
+    const correctChoice = question.choices.find((c) => c.isCorrect);
+    if (!correctChoice) return null;
+    const subject = db.subjects.find((s) => s.id === exam.subjectId);
+    return {
+      examId: exam.id,
+      examTitle: exam.title,
+      subjectName: subject?.name ?? 'General',
+      grade: exam.grade,
+      year: exam.year,
+      questionId: question.id,
+      order: question.order,
+      text: question.text,
+      imageUrl: question.imageUrl && isSafeImageUrl(question.imageUrl) ? question.imageUrl : null,
+      explanation: question.explanation,
+      choices: question.choices.map((c) => ({ id: c.id, text: c.text })),
+      correctChoiceId: correctChoice.id,
+      yourLastChoiceId: extra?.yourLastChoiceId ?? null,
+      isBookmarked: bookmarkedIds.has(question.id),
+      savedAt: extra?.savedAt,
+    };
+  }
+
+  app.get('/api/study/overview', requireAuth, (req: AuthedRequest, res: Response) => {
+    const userId = req.authUser!.id;
+    const userAttempts = db.attempts.filter((a) => a.studentId === userId);
+    for (const attempt of userAttempts) {
+      const exam = db.exams.find((e) => e.id === attempt.examId);
+      if (exam) {
+        finalizeAttemptIfExpired(attempt, exam);
+      }
+    }
+
+    const nowIso = new Date().toISOString();
+    const todayKey = nowIso.slice(0, 10);
+    const activityTimestamps: string[] = [];
+    const todayQuestionIds = new Set<number>();
+
+    for (const attempt of userAttempts) {
+      const ts = attempt.submittedAt ?? attempt.startedAt;
+      if (ts && attempt.answers.length > 0) {
+        activityTimestamps.push(ts);
+      }
+      for (const ans of attempt.answers) {
+        const ansDate = (ans.selectedAt ?? ts ?? '').slice(0, 10);
+        if (ansDate === todayKey) {
+          todayQuestionIds.add(ans.questionId);
+        }
+      }
+    }
+
+    const streak = computeStudyStreak(activityTimestamps, nowIso);
+    const userBookmarks = getUserBookmarks(userId).filter((b) =>
+      findQuestionWithExam(b.questionId) !== null,
+    );
+    const wrongEntries = getUserWrongQuestionEntries(userId);
+    const dailyGoal = Math.max(5, Math.min(100, db.dailyGoals?.[userId] ?? 10));
+
+    const overview: StudyOverviewData = {
+      currentStreak: streak.currentStreak,
+      longestStreak: streak.longestStreak,
+      studiedToday: streak.studiedToday,
+      questionsToday: todayQuestionIds.size,
+      dailyGoal,
+      activeDaysLast7: streak.activeDaysLast7,
+      bookmarkedCount: userBookmarks.length,
+      wrongQuestionsCount: wrongEntries.length,
+      bookmarkedQuestionIds: userBookmarks.map((b) => b.questionId),
+    };
+
+    res.json({ overview });
+  });
+
+  app.put('/api/study/daily-goal', requireAuth, (req: AuthedRequest, res: Response) => {
+    const rawGoal = Number(req.body?.dailyGoal);
+    if (!Number.isInteger(rawGoal) || rawGoal < 5 || rawGoal > 100) {
+      res.status(400).json({ error: 'Daily goal must be a whole number between 5 and 100.' });
+      return;
+    }
+    if (!db.dailyGoals) {
+      db.dailyGoals = {};
+    }
+    db.dailyGoals[req.authUser!.id] = rawGoal;
+    saveDb(db);
+    res.json({ dailyGoal: rawGoal });
+  });
+
+  app.get('/api/study/bookmarks', requireAuth, (req: AuthedRequest, res: Response) => {
+    const userId = req.authUser!.id;
+    const bookmarks = getUserBookmarks(userId).sort(
+      (a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0),
+    );
+    const bookmarkedIds = new Set(bookmarks.map((b) => b.questionId));
+    const items: StudyQuestionItem[] = [];
+
+    for (const bookmark of bookmarks) {
+      const found = findQuestionWithExam(bookmark.questionId);
+      if (!found) continue;
+      const item = toStudyQuestionItem(found.exam, found.question, bookmarkedIds, {
+        savedAt: bookmark.createdAt,
+      });
+      if (item) items.push(item);
+    }
+
+    res.json({ items });
+  });
+
+  app.post('/api/study/bookmarks', requireAuth, (req: AuthedRequest, res: Response) => {
+    const userId = req.authUser!.id;
+    const examId = Number(req.body?.examId);
+    const questionId = Number(req.body?.questionId);
+
+    const exam = db.exams.find((e) => e.id === examId);
+    const question = exam?.questions.find((q) => q.id === questionId);
+    if (!exam || !question) {
+      res.status(404).json({ error: 'Question not found.' });
+      return;
+    }
+
+    if (!db.bookmarks) {
+      db.bookmarks = [];
+    }
+    const existingIdx = db.bookmarks.findIndex(
+      (b) => b.userId === userId && b.questionId === questionId,
+    );
+    let bookmarked = false;
+    if (existingIdx >= 0) {
+      db.bookmarks.splice(existingIdx, 1);
+      bookmarked = false;
+    } else {
+      db.bookmarks.push({
+        userId,
+        examId: exam.id,
+        questionId: question.id,
+        createdAt: new Date().toISOString(),
+      });
+      bookmarked = true;
+    }
+    saveDb(db);
+
+    const bookmarkedCount = getUserBookmarks(userId).filter(
+      (b) => findQuestionWithExam(b.questionId) !== null,
+    ).length;
+
+    res.json({ bookmarked, bookmarkedCount, questionId });
+  });
+
+  app.delete('/api/study/bookmarks/:questionId', requireAuth, (req: AuthedRequest, res: Response) => {
+    const userId = req.authUser!.id;
+    const questionId = Number(req.params.questionId);
+    if (!db.bookmarks) {
+      db.bookmarks = [];
+    }
+    db.bookmarks = db.bookmarks.filter(
+      (b) => !(b.userId === userId && b.questionId === questionId),
+    );
+    saveDb(db);
+    const bookmarkedCount = getUserBookmarks(userId).filter(
+      (b) => findQuestionWithExam(b.questionId) !== null,
+    ).length;
+    res.json({ bookmarked: false, bookmarkedCount, questionId });
+  });
+
+  app.get('/api/study/wrong-answers', requireAuth, (req: AuthedRequest, res: Response) => {
+    const userId = req.authUser!.id;
+    const bookmarkedIds = new Set(getUserBookmarks(userId).map((b) => b.questionId));
+    const wrongEntries = getUserWrongQuestionEntries(userId);
+    const items: StudyQuestionItem[] = [];
+
+    for (const entry of wrongEntries) {
+      const item = toStudyQuestionItem(entry.exam, entry.question, bookmarkedIds, {
+        yourLastChoiceId: entry.selectedChoiceId,
+        savedAt: entry.submittedAt,
+      });
+      if (item) items.push(item);
+    }
+
+    res.json({ items });
   });
 
   // Unknown API routes return clean JSON 404

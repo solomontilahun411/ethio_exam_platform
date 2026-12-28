@@ -4,9 +4,11 @@ import { Navbar, type AppRoute } from './components/Navbar';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import {
   fetchDashboard,
+  fetchStudyOverview,
   fetchSubjects,
   setAuthToken,
   startExamAttempt,
+  updateDailyGoal,
 } from './lib/api';
 import { cacheCatalogSubjects, getCachedCatalogSubjects } from './lib/offlineStore';
 import { AboutPage } from './pages/AboutPage';
@@ -19,14 +21,21 @@ import { HomePage } from './pages/HomePage';
 import { OfflineRunnerPage } from './pages/OfflineRunnerPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { ResultReviewPage } from './pages/ResultReviewPage';
+import { StudyPracticePage } from './pages/StudyPracticePage';
 import { SubjectsPage } from './pages/SubjectsPage';
-import type { DashboardData, SafeUser, Subject } from './shared/examLogic';
+import type {
+  DashboardData,
+  SafeUser,
+  StudyOverviewData,
+  Subject,
+} from './shared/examLogic';
 
 export default function App() {
   const [route, setRoute] = useState<AppRoute>({ page: 'home' });
   const [user, setUser] = useState<SafeUser | null>(null);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
+  const [studyOverview, setStudyOverview] = useState<StudyOverviewData | null>(null);
   const [dashLoading, setDashLoading] = useState(false);
   const [dashError, setDashError] = useState('');
 
@@ -47,12 +56,25 @@ export default function App() {
     setDashLoading(true);
     setDashError('');
     try {
-      const data = await fetchDashboard();
+      const [data, study] = await Promise.all([
+        fetchDashboard(),
+        fetchStudyOverview().catch(() => null),
+      ]);
       setDashboard(data);
+      if (study) setStudyOverview(study);
     } catch (err) {
       setDashError(err instanceof Error ? err.message : 'Unable to load dashboard.');
     } finally {
       setDashLoading(false);
+    }
+  }, []);
+
+  const handleUpdateDailyGoal = useCallback(async (goal: number) => {
+    try {
+      const res = await updateDailyGoal(goal);
+      setStudyOverview((prev) => (prev ? { ...prev, dailyGoal: res.dailyGoal } : prev));
+    } catch (err) {
+      setDashError(err instanceof Error ? err.message : 'Unable to update daily goal.');
     }
   }, []);
 
@@ -65,6 +87,7 @@ export default function App() {
       void loadDashboard();
     } else {
       setDashboard(null);
+      setStudyOverview(null);
     }
   }, [user, loadDashboard]);
 
@@ -92,6 +115,7 @@ export default function App() {
     setAuthToken(null);
     setUser(null);
     setDashboard(null);
+    setStudyOverview(null);
     navigate({ page: 'home' });
   };
 
@@ -144,9 +168,24 @@ export default function App() {
           <DashboardPage
             user={user}
             dashboard={dashboard}
+            studyOverview={studyOverview}
             loading={dashLoading}
             error={dashError}
             onNavigate={navigate}
+            onUpdateDailyGoal={handleUpdateDailyGoal}
+          />
+        )}
+
+        {route.page === 'study' && (
+          <StudyPracticePage
+            mode={route.mode}
+            user={user}
+            onNavigate={navigate}
+            onStudyChanged={() => {
+              void fetchStudyOverview()
+                .then((study) => setStudyOverview(study))
+                .catch(() => {});
+            }}
           />
         )}
 

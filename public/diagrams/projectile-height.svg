@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" role="img" aria-label="Ball thrown vertically upward reaching maximum height h">
+  <defs>
+    <marker id="arrowUp" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#15623a" />
+    </marker>
+    <marker id="arrowDown" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#b42318" />
+    </marker>
+  </defs>
+  <rect width="320" height="220" rx="10" fill="#f7f8f5" stroke="#dde2d9" />
+  <!-- Ground -->
+  <line x1="40" y1="184" x2="280" y2="184" stroke="#16201a" stroke-width="2.2" />
+  <!-- Max height dashed line -->
+  <line x1="70" y1="44" x2="245" y2="44" stroke="#4b5850" stroke-width="1.4" stroke-dasharray="5,4" />
+  <!-- Vertical trajectory -->
+  <line x1="120" y1="170" x2="120" y2="58" stroke="#15623a" stroke-width="2.4" marker-end="url(#arrowUp)" />
+  <!-- Ball at bottom and top -->
+  <circle cx="120" cy="174" r="9" fill="#15623a" />
+  <circle cx="120" cy="44" r="9" fill="#e8f2ec" stroke="#15623a" stroke-width="2" />
+  <!-- Labels -->
+  <text x="142" y="177" font-family="sans-serif" font-size="12" font-weight="700" fill="#16201a">u = 20 m/s</text>
+  <text x="142" y="31" font-family="sans-serif" font-size="12" font-weight="700" fill="#15623a">v = 0 m/s (top)</text>
+  <!-- Height brace -->
+  <line x1="230" y1="48" x2="230" y2="180" stroke="#4b5850" stroke-width="1.5" />
+  <text x="242" y="118" font-family="sans-serif" font-size="13" font-weight="700" fill="#16201a">h = ?</text>
+  <!-- Gravity arrow -->
+  <line x1="72" y1="78" x2="72" y2="132" stroke="#b42318" stroke-width="2" marker-end="url(#arrowDown)" />
+  <text x="34" y="108" font-family="sans-serif" font-size="11" font-weight="700" fill="#b42318">g = 10</text>
+  <text x="38" y="121" font-family="sans-serif" font-size="10" fill="#b42318">m/s²</text>
+</svg>
