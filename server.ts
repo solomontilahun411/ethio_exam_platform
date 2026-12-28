@@ -761,6 +761,34 @@ async function startServer() {
     res.json({ exam: toExamDetail(exam) });
   });
 
+  // Explicit offline self-study pack (kept separate from server-graded online attempts)
+  app.get('/api/exams/:id/offline-pack', (req, res) => {
+    const id = Number(req.params.id);
+    const exam = db.exams.find((e) => e.id === id && e.isActive);
+    if (!exam) {
+      res.status(404).json({ error: 'Exam not found.' });
+      return;
+    }
+    const pack = {
+      ...toExamSummary(exam),
+      savedAt: new Date().toISOString(),
+      questions: [...exam.questions]
+        .sort((a, b) => a.order - b.order)
+        .map((q) => {
+          const correctChoice = q.choices.find((c) => c.isCorrect);
+          return {
+            id: q.id,
+            order: q.order,
+            text: q.text,
+            explanation: q.explanation,
+            correctChoiceId: correctChoice?.id ?? q.choices[0]?.id ?? 0,
+            choices: q.choices.map((c) => ({ id: c.id, text: c.text })),
+          };
+        }),
+    };
+    res.json({ pack });
+  });
+
   // Instructor exam creation
   app.post('/api/admin/exams', requireTeacherOrAdmin, (req: AuthedRequest, res: Response) => {
     const body = req.body ?? {};
@@ -1497,7 +1525,15 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
+    app.use(
+      express.static(distDir, {
+        setHeaders(res, filePath) {
+          if (filePath.endsWith('sw.js') || filePath.endsWith('registerSW.js')) {
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+          }
+        },
+      }),
+    );
     app.get('*', (_req, res) => {
       res.sendFile(path.resolve(distDir, 'index.html'));
     });

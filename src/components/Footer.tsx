@@ -1,5 +1,6 @@
 import { useLanguage } from '../i18n/LanguageContext';
 import type { AppRoute } from './Navbar';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface FooterProps {
   onNavigate: (next: AppRoute) => void;
@@ -14,7 +15,7 @@ export function Footer({ onNavigate }: FooterProps) {
   };
 
   return (
-    <footer className="bg-[#16201a] text-[#e8ece9] border-t border-[#24322a]">
+    <footer className="bg-[#16201a] text-[#e8ece9] border-t border-[#24322a] print:hidden">
       <div className="max-w-7xl mx-auto px-6 py-14">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           <div>
@@ -101,7 +102,10 @@ export function Footer({ onNavigate }: FooterProps) {
 
         <div className="border-t border-[#28382f] mt-12 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-[#9aa8a0]">
           <p>© {new Date().getFullYear()} EthioExam. {t.footer.rights}</p>
-          <p>{t.footer.madeFor}</p>
+          <div className="flex flex-wrap items-center gap-5">
+            <PWAInstallButton variant="footer" showFallbackGuide />
+            <p>{t.footer.madeFor}</p>
+          </div>
         </div>
       </div>
     </footer>

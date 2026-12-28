@@ -33,6 +33,14 @@ test('all core translation sections exist in both English and Amharic', () => {
     Object.keys(TRANSLATIONS.en.exams).sort(),
     Object.keys(TRANSLATIONS.am.exams).sort(),
   );
+  assert.deepEqual(
+    Object.keys(TRANSLATIONS.en.result).sort(),
+    Object.keys(TRANSLATIONS.am.result).sort(),
+  );
+  assert.deepEqual(
+    Object.keys(TRANSLATIONS.en.pwa).sort(),
+    Object.keys(TRANSLATIONS.am.pwa).sort(),
+  );
 });
 
 test('subject names and score bands translate accurately', () => {

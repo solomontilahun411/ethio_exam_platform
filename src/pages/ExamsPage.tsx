@@ -1,9 +1,26 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, PlayCircle, Search } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  Download,
+  FileText,
+  PlayCircle,
+  Search,
+  Trash2,
+  WifiOff,
+} from 'lucide-react';
 import type { AppRoute } from '../components/Navbar';
 import { useLanguage } from '../i18n/LanguageContext';
 import { translateSubjectName } from '../i18n/translations';
-import { fetchExams, startExamAttempt } from '../lib/api';
+import { fetchExams, fetchOfflinePack, startExamAttempt } from '../lib/api';
+import {
+  cacheCatalogExams,
+  getCachedCatalogExams,
+  getOfflineAttemptHistory,
+  getSavedOfflinePacks,
+  removeOfflinePack,
+  saveOfflinePack,
+} from '../lib/offlineStore';
 import type {
   AttemptSummary,
   ExamSummary,
@@ -11,6 +28,10 @@ import type {
   SafeUser,
   Subject,
 } from '../shared/examLogic';
+import type {
+  OfflineAttemptRecord,
+  OfflineExamPack,
+} from '../shared/offlineLogic';
 
 interface ExamsPageProps {
   subjects: Subject[];
@@ -40,6 +61,13 @@ export function ExamsPage({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [startingId, setStartingId] = useState<number | null>(null);
+  const [savingOfflineId, setSavingOfflineId] = useState<number | null>(null);
+  const [offlinePacks, setOfflinePacks] = useState<OfflineExamPack[]>(() =>
+    typeof window !== 'undefined' ? getSavedOfflinePacks() : [],
+  );
+  const [offlineHistory, setOfflineHistory] = useState<OfflineAttemptRecord[]>(() =>
+    typeof window !== 'undefined' ? getOfflineAttemptHistory() : [],
+  );
 
   const yearOptions = [2017, 2016, 2015, 2014];
 
@@ -59,6 +87,11 @@ export function ExamsPage({
   }, [initialSubject]);
 
   useEffect(() => {
+    setOfflinePacks(getSavedOfflinePacks());
+    setOfflineHistory(getOfflineAttemptHistory());
+  }, []);
+
+  useEffect(() => {
     let active = true;
     setLoading(true);
     setError('');
@@ -69,10 +102,35 @@ export function ExamsPage({
       search,
     })
       .then((list) => {
-        if (active) setExams(list);
+        if (!active) return;
+        setExams(list);
+        if (!grade && !subject && !year && !search.trim()) {
+          cacheCatalogExams(list);
+        }
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : 'Unable to load exams.');
+        if (!active) return;
+        const cached = getCachedCatalogExams();
+        if (cached.length > 0) {
+          const filtered = cached.filter((e) => {
+            if (grade && e.grade !== grade) return false;
+            if (subject && e.subjectName.toLowerCase() !== subject.toLowerCase()) return false;
+            if (year && e.year !== year) return false;
+            if (search.trim()) {
+              const q = search.trim().toLowerCase();
+              return (
+                e.title.toLowerCase().includes(q) ||
+                e.description.toLowerCase().includes(q) ||
+                e.subjectName.toLowerCase().includes(q) ||
+                String(e.year).includes(q)
+              );
+            }
+            return true;
+          });
+          setExams(filtered);
+        } else {
+          setError(err instanceof Error ? err.message : 'Unable to load exams.');
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -81,6 +139,27 @@ export function ExamsPage({
       active = false;
     };
   }, [grade, subject, year, search]);
+
+  const savedPackIds = new Set(offlinePacks.map((p) => p.id));
+
+  const handleSaveOffline = async (examId: number) => {
+    setSavingOfflineId(examId);
+    setError('');
+    try {
+      const pack = await fetchOfflinePack(examId);
+      saveOfflinePack(pack);
+      setOfflinePacks(getSavedOfflinePacks());
+    } catch {
+      setError(t.pwa.offlineSaveError);
+    } finally {
+      setSavingOfflineId(null);
+    }
+  };
+
+  const handleRemoveOffline = (examId: number) => {
+    removeOfflinePack(examId);
+    setOfflinePacks(getSavedOfflinePacks());
+  };
 
   const handleStart = async (examId: number) => {
     if (!user) {
@@ -133,6 +212,97 @@ export function ExamsPage({
             {t.exams.resumeBtn}
           </button>
         </div>
+      )}
+
+      {/* Offline Study Library (when exams or offline results exist) */}
+      {(offlinePacks.length > 0 || offlineHistory.length > 0) && (
+        <section className="mb-8 bg-white border border-[#dde2d9] rounded-xl p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#eff2ec]">
+            <div>
+              <h2 className="font-display text-xl font-bold text-[#16201a] flex items-center gap-2">
+                <WifiOff className="w-4 h-4 text-[#15623a]" aria-hidden="true" />
+                {t.pwa.offlineSectionTitle}
+              </h2>
+              <p className="text-xs text-[#4b5850] mt-0.5">{t.pwa.offlineSectionBody}</p>
+            </div>
+            <span className="font-mono tabular-nums text-xs font-semibold text-[#15623a]">
+              {t.pwa.offlineCount(offlinePacks.length)}
+            </span>
+          </div>
+
+          {offlinePacks.length > 0 && (
+            <div className="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {offlinePacks.map((pack) => (
+                <div
+                  key={pack.id}
+                  className="p-3.5 rounded-lg bg-[#f7f8f5] border border-[#dde2d9] flex flex-col justify-between gap-3"
+                >
+                  <div>
+                    <p className="text-[11px] text-[#66736b] tabular-nums">
+                      {t.gradeWord(pack.grade)} · {translateSubjectName(pack.subjectName, lang)} ·{' '}
+                      {pack.year} {t.exams.yearSuffix}
+                    </p>
+                    <p className="text-sm font-semibold text-[#16201a] mt-0.5 line-clamp-2">
+                      {pack.title}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate({ page: 'offlineRunner', examId: pack.id })}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#15623a] rounded-md hover:bg-[#0f4b2c] cursor-pointer"
+                    >
+                      <PlayCircle className="w-3.5 h-3.5" />
+                      {t.pwa.practiceOfflineBtn}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveOffline(pack.id)}
+                      aria-label={`${t.pwa.removeOfflineBtn} ${pack.title}`}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#4b5850] hover:text-[#b42318] cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      {t.pwa.removeOfflineBtn}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {offlineHistory.length > 0 && (
+            <div className="mt-5 pt-4 border-t border-[#eff2ec]">
+              <h3 className="font-sans text-xs font-semibold text-[#4b5850] mb-2.5">
+                {t.pwa.offlineHistoryTitle}
+              </h3>
+              <ul className="divide-y divide-[#eff2ec]">
+                {offlineHistory.slice(0, 5).map((rec) => (
+                  <li
+                    key={rec.id}
+                    className="py-2 flex flex-wrap items-center justify-between gap-3 text-sm"
+                  >
+                    <div className="min-w-0">
+                      <span className="font-medium text-[#16201a]">{rec.result.examTitle}</span>
+                      <span className="ml-2 font-mono tabular-nums text-xs text-[#15623a] font-semibold">
+                        {rec.result.score.toFixed(1)}%
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onNavigate({ page: 'offlineRunner', recordId: rec.id })
+                      }
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#15623a] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      {t.pwa.openOfflineResult}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
       )}
 
       {/* Filter Toolbar */}
@@ -279,10 +449,31 @@ export function ExamsPage({
                 </p>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-[#eff2ec] flex items-center justify-between gap-4">
-                <span className="text-xs text-[#66736b]">
-                  {user ? t.exams.readyToStart : t.exams.accountRequired}
-                </span>
+              <div className="mt-6 pt-4 border-t border-[#eff2ec] flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  {savedPackIds.has(exam.id) ? (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate({ page: 'offlineRunner', examId: exam.id })}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#15623a] bg-[#e8f2ec] border border-[#c3dccd] rounded-md hover:bg-[#d8ebdf] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      {t.pwa.practiceOfflineBtn}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={savingOfflineId === exam.id}
+                      onClick={() => void handleSaveOffline(exam.id)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#4b5850] bg-[#f7f8f5] border border-[#cfd6cc] rounded-md hover:border-[#15623a] hover:text-[#15623a] transition-colors disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      {savingOfflineId === exam.id
+                        ? t.pwa.savingOffline
+                        : t.pwa.saveOfflineBtn}
+                    </button>
+                  )}
+                </div>
                 <button
                   type="button"
                   disabled={startingId === exam.id}

@@ -3,10 +3,12 @@ import {
   ArrowLeft,
   CheckCircle2,
   CircleSlash,
+  Printer,
   RotateCcw,
   XCircle,
 } from 'lucide-react';
 import type { AppRoute } from '../components/Navbar';
+import { PrintableResultReport } from '../components/PrintableResultReport';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
   getTranslatedScoreBand,
@@ -18,9 +20,11 @@ import {
   getScoreBandLabel,
   type AttemptResult,
 } from '../shared/examLogic';
+import { buildReportFilename } from '../shared/printReport';
 
 interface ResultReviewPageProps {
   attemptId: number;
+  studentName?: string;
   onNavigate: (next: AppRoute) => void;
   onRetakeStarted: (newAttemptId: number) => void;
 }
@@ -29,6 +33,7 @@ type ReviewFilter = 'all' | 'correct' | 'incorrect' | 'unanswered';
 
 export function ResultReviewPage({
   attemptId,
+  studentName,
   onNavigate,
   onRetakeStarted,
 }: ResultReviewPageProps) {
@@ -70,6 +75,16 @@ export function ResultReviewPage({
     }
   };
 
+  const handlePrintPdf = () => {
+    if (!result) return;
+    const prevTitle = document.title;
+    document.title = buildReportFilename(result.examTitle, result.year, result.score);
+    window.print();
+    window.setTimeout(() => {
+      document.title = prevTitle;
+    }, 800);
+  };
+
   if (loading) {
     return (
       <main className="max-w-5xl mx-auto px-6 py-20 text-center text-sm text-[#4b5850]">
@@ -106,7 +121,10 @@ export function ResultReviewPage({
   });
 
   return (
-    <main className="max-w-5xl mx-auto px-6 py-10 lg:py-14">
+    <main className="max-w-5xl mx-auto px-6 py-10 lg:py-14 print:p-0 print:max-w-none">
+      <PrintableResultReport result={result} studentName={studentName} />
+
+      <div className="print:hidden">
       <button
         type="button"
         onClick={() => onNavigate({ page: 'dashboard' })}
@@ -147,6 +165,14 @@ export function ResultReviewPage({
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <button
               type="button"
+              onClick={handlePrintPdf}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-[#15623a] rounded-md hover:bg-[#0f4b2c] cursor-pointer"
+            >
+              <Printer className="w-4 h-4" />
+              {t.result.printPdf}
+            </button>
+            <button
+              type="button"
               disabled={retaking}
               onClick={handleRetake}
               className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-[#16201a] bg-white border border-[#cfd6cc] rounded-md hover:border-[#15623a] hover:text-[#15623a] cursor-pointer disabled:opacity-60"
@@ -157,7 +183,7 @@ export function ResultReviewPage({
             <button
               type="button"
               onClick={() => onNavigate({ page: 'exams', grade: result.grade })}
-              className="px-4 py-2 text-sm font-semibold text-white bg-[#15623a] rounded-md hover:bg-[#0f4b2c] cursor-pointer"
+              className="px-4 py-2 text-sm font-semibold text-[#15623a] bg-[#e8f2ec] border border-[#c3dccd] rounded-md hover:bg-[#d8ebdf] cursor-pointer"
             >
               {t.result.moreGradeExams(result.grade)}
             </button>
@@ -308,6 +334,7 @@ export function ResultReviewPage({
             </article>
           ))
         )}
+      </div>
       </div>
     </main>
   );

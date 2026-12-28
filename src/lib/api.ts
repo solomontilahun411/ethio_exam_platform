@@ -13,6 +13,7 @@ import type {
   SafeUser,
   Subject,
 } from '../shared/examLogic';
+import type { OfflineExamPack } from '../shared/offlineLogic';
 
 // Session token lives strictly in JS memory (never written to localStorage or sessionStorage).
 let memoryToken: string | null = null;
@@ -147,6 +148,11 @@ export async function fetchExams(filters?: {
 export async function fetchExamDetail(examId: number): Promise<ExamDetail> {
   const data = await apiRequest<{ exam: ExamDetail }>(`/api/exams/${examId}`);
   return data.exam;
+}
+
+export async function fetchOfflinePack(examId: number): Promise<OfflineExamPack> {
+  const data = await apiRequest<{ pack: OfflineExamPack }>(`/api/exams/${examId}/offline-pack`);
+  return data.pack;
 }
 
 export async function startExamAttempt(examId: number): Promise<ActiveAttemptPayload> {

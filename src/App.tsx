@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Footer } from './components/Footer';
 import { Navbar, type AppRoute } from './components/Navbar';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import {
   fetchDashboard,
   fetchSubjects,
   setAuthToken,
   startExamAttempt,
 } from './lib/api';
+import { cacheCatalogSubjects, getCachedCatalogSubjects } from './lib/offlineStore';
 import { AboutPage } from './pages/AboutPage';
 import { AdminPanelPage } from './pages/AdminPanelPage';
 import { AuthPage } from './pages/AuthPage';
@@ -14,6 +16,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { ExamRunnerPage } from './pages/ExamRunnerPage';
 import { ExamsPage } from './pages/ExamsPage';
 import { HomePage } from './pages/HomePage';
+import { OfflineRunnerPage } from './pages/OfflineRunnerPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { ResultReviewPage } from './pages/ResultReviewPage';
 import { SubjectsPage } from './pages/SubjectsPage';
@@ -31,8 +34,12 @@ export default function App() {
     try {
       const list = await fetchSubjects();
       setSubjects(list);
+      cacheCatalogSubjects(list);
     } catch {
-      // Quiet fallback keeps shell usable
+      const cached = getCachedCatalogSubjects();
+      if (cached.length > 0) {
+        setSubjects(cached);
+      }
     }
   }, []);
 
@@ -191,9 +198,19 @@ export default function App() {
           />
         )}
 
+        {route.page === 'offlineRunner' && (
+          <OfflineRunnerPage
+            examId={route.examId}
+            recordId={route.recordId}
+            user={user}
+            onExit={() => navigate({ page: 'exams' })}
+          />
+        )}
+
         {route.page === 'result' && user && (
           <ResultReviewPage
             attemptId={route.attemptId}
+            studentName={user.fullName}
             onNavigate={navigate}
             onRetakeStarted={(newAttemptId) => {
               void loadDashboard();
@@ -203,7 +220,10 @@ export default function App() {
         )}
       </div>
 
-      {route.page !== 'runner' && <Footer onNavigate={navigate} />}
+      {route.page !== 'runner' && route.page !== 'offlineRunner' && (
+        <Footer onNavigate={navigate} />
+      )}
+      <OfflineIndicator />
     </div>
   );
 }

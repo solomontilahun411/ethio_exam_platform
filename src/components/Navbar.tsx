@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Globe, Menu, X } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { SafeUser } from '../shared/examLogic';
+import { PWAInstallButton } from './PWAInstallButton';
 
 export type AppRoute =
   | { page: 'home' }
@@ -13,6 +14,7 @@ export type AppRoute =
   | { page: 'profile' }
   | { page: 'admin' }
   | { page: 'runner'; attemptId: number }
+  | { page: 'offlineRunner'; examId?: number; recordId?: string }
   | { page: 'result'; attemptId: number };
 
 interface NavbarProps {
@@ -39,7 +41,7 @@ export function Navbar({ route, user, onNavigate }: NavbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#f7f8f5]/95 backdrop-blur-sm border-b border-[#dde2d9]">
+    <header className="sticky top-0 z-40 w-full bg-[#f7f8f5]/95 backdrop-blur-sm border-b border-[#dde2d9] print:hidden">
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
         {/* Zone 1: Single-element brand wordmark */}
         <a
@@ -93,6 +95,8 @@ export function Navbar({ route, user, onNavigate }: NavbarProps) {
             <span>{t.nav.switchToLabel}</span>
           </button>
 
+          <PWAInstallButton variant="navbar" />
+
           {user ? (
             <button
               type="button"
@@ -145,7 +149,8 @@ export function Navbar({ route, user, onNavigate }: NavbarProps) {
               </a>
             );
           })}
-          <div className="pt-3">
+          <div className="pt-3 space-y-2.5">
+            <PWAInstallButton variant="drawer" showFallbackGuide />
             {user ? (
               <button
                 type="button"
