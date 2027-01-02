@@ -431,6 +431,40 @@ export interface TranslationDict {
     signInBtn: string;
     summaryCorrect: (correct: number, checked: number) => string;
   };
+  customQuiz: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    openBtn: string;
+    gradeLabel: string;
+    subjectsLabel: string;
+    selectAll: string;
+    clearAll: string;
+    allSubjectsHint: string;
+    yearsLabel: string;
+    allYearsHint: string;
+    countLabel: string;
+    modeLabel: string;
+    modePracticeTitle: string;
+    modePracticeDesc: string;
+    modeTimedTitle: string;
+    modeTimedDesc: string;
+    availableCount: (n: number) => string;
+    noMatchError: string;
+    startBtn: string;
+    buildingBtn: string;
+    signInNotice: string;
+    practiceHeader: string;
+    timedHeader: string;
+    newQuizBtn: string;
+    submitTimedBtn: string;
+    activitySavedMsg: (n: number) => string;
+    finishPracticeBtn: string;
+    mixedSubjectsLabel: string;
+    customReportTitle: (grade: GradeLevel) => string;
+    questionsUnit: string;
+    minutesEst: (m: number) => string;
+  };
   gradeWord: (grade: GradeLevel) => string;
 }
 
@@ -959,6 +993,41 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       signInBtn: 'Sign In',
       summaryCorrect: (correct, checked) => `${correct} of ${checked} checked right`,
     },
+    customQuiz: {
+      eyebrow: 'Custom Practice Builder',
+      title: 'Build your own practice quiz',
+      subtitle:
+        'Combine any grade, subjects, and exam years (2014–2017 E.C.) into a focused practice drill or timed mini-mock.',
+      openBtn: 'Build Custom Quiz',
+      gradeLabel: 'Examination Grade',
+      subjectsLabel: 'Subjects',
+      selectAll: 'Select all',
+      clearAll: 'Clear',
+      allSubjectsHint: 'Leave unselected to include all subjects for this grade.',
+      yearsLabel: 'Exam Years (E.C.)',
+      allYearsHint: 'Leave unselected to include all available years.',
+      countLabel: 'Number of Questions',
+      modeLabel: 'Practice Mode',
+      modePracticeTitle: 'Instant Feedback Drill',
+      modePracticeDesc: 'Check each answer right away with step-by-step LaTeX explanations.',
+      modeTimedTitle: 'Timed Mini-Mock',
+      modeTimedDesc: 'Countdown clock, navigator palette, and printable PDF result report.',
+      availableCount: (n) => `${n} matching question${n === 1 ? '' : 's'} available`,
+      noMatchError: 'No questions match these filters. Try selecting more subjects or years.',
+      startBtn: 'Start Custom Quiz',
+      buildingBtn: 'Building Quiz...',
+      signInNotice: 'Sign in with a free student account to generate custom quizzes and save streak progress.',
+      practiceHeader: 'Custom Practice Drill',
+      timedHeader: 'Custom Timed Mini-Mock',
+      newQuizBtn: 'Build Another Quiz',
+      submitTimedBtn: 'Finish & Grade',
+      activitySavedMsg: (n) => `Recorded ${n} practiced question${n === 1 ? '' : 's'} toward your streak & daily goal.`,
+      finishPracticeBtn: 'Save Progress to Streak',
+      mixedSubjectsLabel: 'Mixed Subjects',
+      customReportTitle: (g) => `Grade ${g} Custom Practice Mini-Mock`,
+      questionsUnit: 'questions',
+      minutesEst: (m) => `~${m} min timer`,
+    },
     gradeWord: (g) => `Grade ${g}`,
   },
 
@@ -1458,6 +1527,41 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
         'የተሳሳቱ ጥያቄዎችን እንደገና ለመለማመድ፣ Bookmark ለማስቀመጥ እና ዕለታዊ የጥናት ተከታታይነትዎን ለመከታተል ይግቡ።',
       signInBtn: 'ግባ',
       summaryCorrect: (correct, checked) => `ከ${checked} የተረጋገጡ ${correct} ትክክል`,
+    },
+    customQuiz: {
+      eyebrow: 'ልዩ የልምምድ ፈተና መፍጠሪያ',
+      title: 'የራስዎን የልምምድ ፈተና ይፍጠሩ',
+      subtitle:
+        'የፈለጉትን ክፍል፣ ትምህርቶች እና ዓመታት (2014–2017 ዓ.ም.) በማጣመር በፈጣን ማብራሪያ ወይም በቆጣሪ ሰዓት ይለማመዱ።',
+      openBtn: 'ልዩ ፈተና ፍጠር',
+      gradeLabel: 'የፈተና ክፍል',
+      subjectsLabel: 'ትምህርቶች',
+      selectAll: 'ሁሉንም ምረጥ',
+      clearAll: 'አጽዳ',
+      allSubjectsHint: 'ምንም ካልመረጡ የዚህ ክፍል ሁሉም ትምህርቶች ይካተታሉ።',
+      yearsLabel: 'የፈተና ዓመታት (ዓ.ም.)',
+      allYearsHint: 'ምንም ካልመረጡ ሁሉም ዓመታት ይካተታሉ።',
+      countLabel: 'የጥያቄ ብዛት',
+      modeLabel: 'የልምምድ ዓይነት',
+      modePracticeTitle: 'ፈጣን ግብረመልስ ልምምድ',
+      modePracticeDesc: 'እያንዳንዱን መልስ ወዲያውኑ ከማብራሪያና ቀመር ጋር ያረጋግጡ።',
+      modeTimedTitle: 'በሰዓት የተገደበ አጭር ፈተና',
+      modeTimedDesc: 'ቆጣሪ ሰዓት፣ የጥያቄ መዘዋወሪያ እና በPDF የሚታተም ውጤት።',
+      availableCount: (n) => `${n} ተዛማጅ ጥያቄዎች ይገኛሉ`,
+      noMatchError: 'ከእነዚህ ምርጫዎች ጋር የሚዛመድ ጥያቄ አልተገኘም። ተጨማሪ ትምህርቶችን ወይም ዓመታትን ይምረጡ።',
+      startBtn: 'ልዩ ፈተና ጀምር',
+      buildingBtn: 'በማዘጋጀት ላይ...',
+      signInNotice: 'ልዩ ፈተና ለመፍጠር እና የዕለት ጥናት ተከታታይነትዎን ለማስቀመጥ በመለያዎ ይግቡ።',
+      practiceHeader: 'ልዩ የልምምድ ጥያቄዎች',
+      timedHeader: 'በሰዓት የተገደበ ልዩ ፈተና',
+      newQuizBtn: 'ሌላ ፈተና ፍጠር',
+      submitTimedBtn: 'ጨርስና አርም',
+      activitySavedMsg: (n) => `${n} ጥያቄዎች ወደ የጥናት ተከታታይነትዎ እና ዕለታዊ ዒላማዎ ተመዝግበዋል።`,
+      finishPracticeBtn: 'እድገትን ወደ Streak መዝግብ',
+      mixedSubjectsLabel: 'ድብልቅ ትምህርቶች',
+      customReportTitle: (g) => `የ${g}ኛ ክፍል ልዩ የልምምድ ፈተና`,
+      questionsUnit: 'ጥያቄዎች',
+      minutesEst: (m) => `~${m} ደቂቃ ቆጣሪ`,
     },
     gradeWord: (g) => `${g}ኛ ክፍል`,
   },

@@ -314,3 +314,43 @@ export async function fetchWrongAnswers(): Promise<StudyQuestionItem[]> {
   const data = await apiRequest<{ items: StudyQuestionItem[] }>('/api/study/wrong-answers');
   return data.items;
 }
+
+export interface CustomQuizMeta {
+  grades: GradeLevel[];
+  subjectsByGrade: Record<
+    GradeLevel,
+    Array<{ subjectId: number; subjectName: string; questionCount: number }>
+  >;
+  yearsByGrade: Record<GradeLevel, number[]>;
+}
+
+export async function fetchCustomQuizMeta(): Promise<CustomQuizMeta> {
+  return apiRequest<CustomQuizMeta>('/api/study/custom-quiz/meta');
+}
+
+export async function generateCustomQuiz(payload: {
+  grade: GradeLevel;
+  subjectIds: number[];
+  years: number[];
+  questionCount: number;
+  mode: 'practice' | 'timed';
+}): Promise<{
+  items: StudyQuestionItem[];
+  durationMinutes: number;
+  totalAvailable: number;
+  mode: 'practice' | 'timed';
+}> {
+  return apiRequest('/api/study/custom-quiz', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function recordCustomQuizCompletion(
+  answeredCount: number,
+): Promise<{ recorded: boolean; questionCount: number }> {
+  return apiRequest('/api/study/custom-quiz/complete', {
+    method: 'POST',
+    body: JSON.stringify({ answeredCount }),
+  });
+}

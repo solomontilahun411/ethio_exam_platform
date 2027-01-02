@@ -1,4 +1,4 @@
-import { ArrowRight, Bookmark, Flame, PlayCircle, RotateCcw, Target } from 'lucide-react';
+import { ArrowRight, Bookmark, Flame, PlayCircle, RotateCcw, SlidersHorizontal, Target } from 'lucide-react';
 import type { AppRoute } from '../components/Navbar';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
@@ -77,14 +77,24 @@ export function DashboardPage({
             {user.fullName}
           </h1>
         </div>
-        <button
-          type="button"
-          onClick={() => onNavigate({ page: 'exams', grade: user.grade })}
-          className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-white bg-[#15623a] rounded-md hover:bg-[#0f4b2c] whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
-        >
-          {t.dashboard.startGradeExam(user.grade)}
-          <ArrowRight className="w-4 h-4" />
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => onNavigate({ page: 'customQuiz' })}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-[#15623a] bg-[#e8f2ec] border border-[#c3dccd] rounded-md hover:bg-[#d8ebdf] whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+            {t.customQuiz.openBtn}
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate({ page: 'exams', grade: user.grade })}
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-white bg-[#15623a] rounded-md hover:bg-[#0f4b2c] whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {t.dashboard.startGradeExam(user.grade)}
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
       {error && (

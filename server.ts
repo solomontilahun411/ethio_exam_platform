@@ -37,6 +37,11 @@ import {
   type Subject,
   type UserRole,
 } from './src/shared/examLogic';
+import {
+  computeCustomQuizDurationMinutes,
+  selectCustomQuizItems,
+  type CustomQuizCandidate,
+} from './src/shared/customQuizLogic';
 import { isSafeImageUrl } from './src/shared/mathContent';
 import { computeStudyStreak } from './src/shared/studyLogic';
 
@@ -91,6 +96,12 @@ interface DatabaseState {
   attempts: StoredAttempt[];
   bookmarks?: StoredBookmark[];
   dailyGoals?: Record<number, number>;
+  studyActivity?: Array<{
+    userId: number;
+    date: string;
+    questionCount: number;
+    timestamp: string;
+  }>;
 }
 
 const CURRENT_SEED_VERSION = 3;
@@ -1705,6 +1716,15 @@ async function startServer() {
       }
     }
 
+    const todayCustomCount = (db.studyActivity ?? [])
+      .filter((entry) => entry.userId === userId)
+      .reduce((sum, entry) => {
+        if (entry.timestamp) {
+          activityTimestamps.push(entry.timestamp);
+        }
+        return entry.date === todayKey ? sum + Math.max(0, entry.questionCount) : sum;
+      }, 0);
+
     const streak = computeStudyStreak(activityTimestamps, nowIso);
     const userBookmarks = getUserBookmarks(userId).filter((b) =>
       findQuestionWithExam(b.questionId) !== null,
@@ -1716,7 +1736,7 @@ async function startServer() {
       currentStreak: streak.currentStreak,
       longestStreak: streak.longestStreak,
       studiedToday: streak.studiedToday,
-      questionsToday: todayQuestionIds.size,
+      questionsToday: todayQuestionIds.size + todayCustomCount,
       dailyGoal,
       activeDaysLast7: streak.activeDaysLast7,
       bookmarkedCount: userBookmarks.length,
@@ -1832,6 +1852,156 @@ async function startServer() {
     }
 
     res.json({ items });
+  });
+
+  app.get('/api/study/custom-quiz/meta', (_req: Request, res: Response) => {
+    const grades: GradeLevel[] = [6, 8, 12];
+    const subjectsByGrade: Record<
+      GradeLevel,
+      Array<{ subjectId: number; subjectName: string; questionCount: number }>
+    > = { 6: [], 8: [], 12: [] };
+    const yearsByGrade: Record<GradeLevel, number[]> = { 6: [], 8: [], 12: [] };
+
+    for (const grade of grades) {
+      const gradeExams = db.exams.filter((e) => e.grade === grade);
+      const subjectMap = new Map<number, { subjectId: number; subjectName: string; questionCount: number }>();
+      const yearSet = new Set<number>();
+
+      for (const exam of gradeExams) {
+        yearSet.add(exam.year);
+        const subject = db.subjects.find((s) => s.id === exam.subjectId);
+        const subjectName = subject?.name ?? 'General';
+        const existing = subjectMap.get(exam.subjectId);
+        if (existing) {
+          existing.questionCount += exam.questions.length;
+        } else {
+          subjectMap.set(exam.subjectId, {
+            subjectId: exam.subjectId,
+            subjectName,
+            questionCount: exam.questions.length,
+          });
+        }
+      }
+
+      subjectsByGrade[grade] = Array.from(subjectMap.values()).sort((a, b) =>
+        a.subjectName.localeCompare(b.subjectName),
+      );
+      yearsByGrade[grade] = Array.from(yearSet).sort((a, b) => b - a);
+    }
+
+    res.json({ grades, subjectsByGrade, yearsByGrade });
+  });
+
+  app.post('/api/study/custom-quiz', requireAuth, (req: AuthedRequest, res: Response) => {
+    const gradeRaw = Number(req.body?.grade);
+    if (!isValidGrade(gradeRaw)) {
+      res.status(400).json({ error: 'Please select Grade 6, Grade 8, or Grade 12.' });
+      return;
+    }
+    const rawSubjects = Array.isArray(req.body?.subjectIds) ? req.body.subjectIds : [];
+    const subjectIds = rawSubjects
+      .map((id: unknown) => Number(id))
+      .filter((id: number) => Number.isInteger(id) && id > 0);
+    const rawYears = Array.isArray(req.body?.years) ? req.body.years : [];
+    const years = rawYears
+      .map((y: unknown) => Number(y))
+      .filter((y: number) => Number.isInteger(y) && y >= 2000 && y <= 2100);
+    const questionCountRaw = Number(req.body?.questionCount ?? 10);
+    const questionCount = Number.isFinite(questionCountRaw)
+      ? Math.max(1, Math.min(30, Math.floor(questionCountRaw)))
+      : 10;
+    const mode = req.body?.mode === 'timed' ? 'timed' : 'practice';
+
+    const userId = req.authUser!.id;
+    const bookmarkedIds = new Set(getUserBookmarks(userId).map((b) => b.questionId));
+    const pool: Array<CustomQuizCandidate & { isBookmarked: boolean }> = [];
+
+    for (const exam of db.exams) {
+      const subject = db.subjects.find((s) => s.id === exam.subjectId);
+      const subjectName = subject?.name ?? 'General';
+      for (const question of exam.questions) {
+        const correctChoice = question.choices.find((c) => c.isCorrect);
+        if (!correctChoice) continue;
+        pool.push({
+          examId: exam.id,
+          examTitle: exam.title,
+          subjectId: exam.subjectId,
+          subjectName,
+          grade: exam.grade,
+          year: exam.year,
+          questionId: question.id,
+          order: question.order,
+          text: question.text,
+          imageUrl:
+            question.imageUrl && isSafeImageUrl(question.imageUrl)
+              ? question.imageUrl
+              : null,
+          explanation: question.explanation,
+          choices: question.choices.map((c) => ({ id: c.id, text: c.text })),
+          correctChoiceId: correctChoice.id,
+          isBookmarked: bookmarkedIds.has(question.id),
+        });
+      }
+    }
+
+    const { items, totalAvailable } = selectCustomQuizItems(pool, {
+      grade: gradeRaw,
+      subjectIds,
+      years,
+      questionCount,
+      mode,
+    });
+
+    if (items.length === 0) {
+      res.status(404).json({
+        error: 'No questions match your selected grade, subjects, and years.',
+      });
+      return;
+    }
+
+    const durationMinutes = computeCustomQuizDurationMinutes(items.length, 2);
+    const responseItems: StudyQuestionItem[] = items.map((item, idx) => ({
+      examId: item.examId,
+      examTitle: item.examTitle,
+      subjectName: item.subjectName,
+      grade: item.grade,
+      year: item.year,
+      questionId: item.questionId,
+      order: idx + 1,
+      text: item.text,
+      imageUrl: item.imageUrl ?? null,
+      explanation: item.explanation,
+      choices: item.choices,
+      correctChoiceId: item.correctChoiceId,
+      isBookmarked: item.isBookmarked,
+    }));
+
+    res.json({
+      items: responseItems,
+      durationMinutes,
+      totalAvailable,
+      mode,
+    });
+  });
+
+  app.post('/api/study/custom-quiz/complete', requireAuth, (req: AuthedRequest, res: Response) => {
+    const rawCount = Number(req.body?.answeredCount);
+    if (!Number.isInteger(rawCount) || rawCount < 1 || rawCount > 50) {
+      res.status(400).json({ error: 'answeredCount must be an integer between 1 and 50.' });
+      return;
+    }
+    const nowIso = new Date().toISOString();
+    if (!db.studyActivity) {
+      db.studyActivity = [];
+    }
+    db.studyActivity.push({
+      userId: req.authUser!.id,
+      date: nowIso.slice(0, 10),
+      questionCount: rawCount,
+      timestamp: nowIso,
+    });
+    saveDb(db);
+    res.json({ recorded: true, questionCount: rawCount });
   });
 
   // Unknown API routes return clean JSON 404

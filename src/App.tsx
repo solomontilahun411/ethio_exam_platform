@@ -14,6 +14,7 @@ import { cacheCatalogSubjects, getCachedCatalogSubjects } from './lib/offlineSto
 import { AboutPage } from './pages/AboutPage';
 import { AdminPanelPage } from './pages/AdminPanelPage';
 import { AuthPage } from './pages/AuthPage';
+import { CustomQuizPage } from './pages/CustomQuizPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ExamRunnerPage } from './pages/ExamRunnerPage';
 import { ExamsPage } from './pages/ExamsPage';
@@ -179,6 +180,18 @@ export default function App() {
         {route.page === 'study' && (
           <StudyPracticePage
             mode={route.mode}
+            user={user}
+            onNavigate={navigate}
+            onStudyChanged={() => {
+              void fetchStudyOverview()
+                .then((study) => setStudyOverview(study))
+                .catch(() => {});
+            }}
+          />
+        )}
+
+        {route.page === 'customQuiz' && (
+          <CustomQuizPage
             user={user}
             onNavigate={navigate}
             onStudyChanged={() => {

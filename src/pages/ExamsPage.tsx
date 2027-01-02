@@ -6,6 +6,7 @@ import {
   FileText,
   PlayCircle,
   Search,
+  SlidersHorizontal,
   Trash2,
   WifiOff,
 } from 'lucide-react';
@@ -188,6 +189,14 @@ export function ExamsPage({
           </h1>
           <p className="text-[#4b5850] mt-2">{t.exams.body}</p>
         </div>
+        <button
+          type="button"
+          onClick={() => onNavigate({ page: 'customQuiz' })}
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#15623a] bg-[#e8f2ec] border border-[#c3dccd] rounded-md hover:bg-[#d8ebdf] transition-colors whitespace-nowrap shrink-0 self-start lg:self-auto cursor-pointer"
+        >
+          <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+          {t.customQuiz.openBtn}
+        </button>
       </div>
 
       {/* Resume banner if student has active attempts */}

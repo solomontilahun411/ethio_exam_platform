@@ -16,6 +16,7 @@ export type AppRoute =
   | { page: 'runner'; attemptId: number }
   | { page: 'offlineRunner'; examId?: number; recordId?: string }
   | { page: 'study'; mode: 'wrong' | 'bookmarks' }
+  | { page: 'customQuiz' }
   | { page: 'result'; attemptId: number };
 
 interface NavbarProps {
