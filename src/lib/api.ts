@@ -354,3 +354,35 @@ export async function recordCustomQuizCompletion(
     body: JSON.stringify({ answeredCount }),
   });
 }
+
+export interface FormulaStatePayload {
+  bookmarkedIds: string[];
+  mastery: Record<string, 'unseen' | 'review' | 'known'>;
+}
+
+export async function fetchFormulaState(): Promise<FormulaStatePayload> {
+  return apiRequest<FormulaStatePayload>('/api/study/formulas/state');
+}
+
+export async function toggleFormulaBookmark(
+  formulaId: string,
+): Promise<{ formulaId: string; bookmarked: boolean; bookmarkedIds: string[] }> {
+  return apiRequest('/api/study/formulas/bookmark', {
+    method: 'POST',
+    body: JSON.stringify({ formulaId }),
+  });
+}
+
+export async function updateFormulaMastery(
+  formulaId: string,
+  status: 'unseen' | 'review' | 'known',
+): Promise<{
+  formulaId: string;
+  status: 'unseen' | 'review' | 'known';
+  mastery: Record<string, 'unseen' | 'review' | 'known'>;
+}> {
+  return apiRequest('/api/study/formulas/mastery', {
+    method: 'POST',
+    body: JSON.stringify({ formulaId, status }),
+  });
+}

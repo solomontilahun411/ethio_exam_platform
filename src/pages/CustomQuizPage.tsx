@@ -42,6 +42,8 @@ import { buildReportFilename } from '../shared/printReport';
 
 interface CustomQuizPageProps {
   user: SafeUser | null;
+  initialGrade?: GradeLevel;
+  initialSubjectId?: number;
   onNavigate: (next: AppRoute) => void;
   onStudyChanged: () => void;
 }
@@ -51,13 +53,17 @@ const QUESTION_COUNTS = [5, 10, 15, 20];
 
 export function CustomQuizPage({
   user,
+  initialGrade,
+  initialSubjectId,
   onNavigate,
   onStudyChanged,
 }: CustomQuizPageProps) {
   const { lang, t } = useLanguage();
   const [meta, setMeta] = useState<CustomQuizMeta | null>(null);
-  const [grade, setGrade] = useState<GradeLevel>(user?.grade ?? 12);
-  const [selectedSubjectIds, setSelectedSubjectIds] = useState<number[]>([]);
+  const [grade, setGrade] = useState<GradeLevel>(initialGrade ?? user?.grade ?? 12);
+  const [selectedSubjectIds, setSelectedSubjectIds] = useState<number[]>(
+    initialSubjectId ? [initialSubjectId] : [],
+  );
   const [selectedYears, setSelectedYears] = useState<number[]>([]);
   const [questionCount, setQuestionCount] = useState<number>(10);
   const [mode, setMode] = useState<CustomQuizMode>('practice');

@@ -465,6 +465,63 @@ export interface TranslationDict {
     questionsUnit: string;
     minutesEst: (m: number) => string;
   };
+  analytics: {
+    sectionTitle: string;
+    sectionSubtitle: string;
+    trendTitle: string;
+    trendSubtitle: string;
+    trendNeedMore: string;
+    deltaUp: (d: number) => string;
+    deltaDown: (d: number) => string;
+    deltaFlat: string;
+    yearTitle: string;
+    yearSubtitle: string;
+    yearEmpty: string;
+    yearBest: (score: string) => string;
+    yearAttempts: (n: number) => string;
+    weakSpotBadge: string;
+    practiceWeakBtn: string;
+    practiceSubjectBtn: string;
+    weakGapLabel: (gap: string) => string;
+  };
+  formulas: {
+    openBtn: string;
+    cardTitle: string;
+    cardBody: string;
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    tabSheet: string;
+    tabFlashcards: string;
+    allSubjects: string;
+    allGrades: string;
+    searchPlaceholder: string;
+    bookmarkedOnly: string;
+    printSheetBtn: string;
+    emptyTitle: string;
+    emptyBody: string;
+    resetFiltersBtn: string;
+    masteryLabel: (known: number, total: number) => string;
+    reviewCountLabel: (n: number) => string;
+    tapToReveal: string;
+    tapToHide: string;
+    frontLabel: string;
+    backLabel: string;
+    variablesLabel: string;
+    examTipLabel: string;
+    prevBtn: string;
+    nextBtn: string;
+    shuffleBtn: string;
+    reviewAgainBtn: string;
+    knowItBtn: string;
+    knownBadge: string;
+    reviewBadge: string;
+    cardCounter: (idx: number, total: number) => string;
+    keyboardHint: string;
+    guestSyncNote: string;
+    bookmarkBtn: string;
+    bookmarkedBtn: string;
+  };
   gradeWord: (grade: GradeLevel) => string;
 }
 
@@ -1028,6 +1085,64 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       questionsUnit: 'questions',
       minutesEst: (m) => `~${m} min timer`,
     },
+    analytics: {
+      sectionTitle: 'Progress & Exam Analytics',
+      sectionSubtitle: 'Track your score trajectory and accuracy across Ethiopian national exam years.',
+      trendTitle: 'Recent Score Trend',
+      trendSubtitle: 'Submitted and expired mock exams in chronological order',
+      trendNeedMore: 'Complete at least 2 timed mock exams to see your score trend line.',
+      deltaUp: (d) => `+${d.toFixed(1)}% since first shown`,
+      deltaDown: (d) => `${d.toFixed(1)}% since first shown`,
+      deltaFlat: 'Steady score since first shown',
+      yearTitle: 'Accuracy by Exam Year',
+      yearSubtitle: 'Average mock score grouped by E.C. paper year',
+      yearEmpty: 'No finalized exam papers yet.',
+      yearBest: (score) => `Best ${score}%`,
+      yearAttempts: (n) => `${n} attempt${n === 1 ? '' : 's'}`,
+      weakSpotBadge: 'Focus Area',
+      practiceWeakBtn: 'Drill Weak Spot',
+      practiceSubjectBtn: 'Practice',
+      weakGapLabel: (gap) => `${gap}% below 70% target`,
+    },
+    formulas: {
+      openBtn: 'Formula Sheet & Flashcards',
+      cardTitle: 'Formula Sheet & Flashcards',
+      cardBody: 'Revise 24 core Math, Physics & Chemistry LaTeX formulas with flip cards.',
+      eyebrow: 'STEM Revision Hub',
+      title: 'Formula Sheet & Flashcards',
+      subtitle:
+        'Search core Grade 8 and Grade 12 Mathematics, Physics, and Chemistry equations, print a clean study sheet, or drill actively with flip cards.',
+      tabSheet: 'Formula Sheet',
+      tabFlashcards: 'Flashcards',
+      allSubjects: 'All Subjects',
+      allGrades: 'All Grades',
+      searchPlaceholder: 'Search formulas or topics...',
+      bookmarkedOnly: 'Bookmarked only',
+      printSheetBtn: 'Print Sheet',
+      emptyTitle: 'No matching formulas found',
+      emptyBody: 'Try clearing your search text or selecting a different subject or grade.',
+      resetFiltersBtn: 'Reset Filters',
+      masteryLabel: (known, total) => `${known} of ${total} mastered`,
+      reviewCountLabel: (n) => `${n} to review`,
+      tapToReveal: 'Click or press Space to reveal formula',
+      tapToHide: 'Click or press Space to show prompt',
+      frontLabel: 'Recall Prompt',
+      backLabel: 'Formula & Key Notes',
+      variablesLabel: 'Variables & Notes',
+      examTipLabel: 'Exam Tip',
+      prevBtn: 'Previous',
+      nextBtn: 'Next',
+      shuffleBtn: 'Shuffle',
+      reviewAgainBtn: 'Review Again',
+      knowItBtn: 'Know It',
+      knownBadge: 'Mastered',
+      reviewBadge: 'Needs Review',
+      cardCounter: (idx, total) => `Card ${idx} of ${total}`,
+      keyboardHint: 'Shortcuts: Space to flip · Left/Right arrows to navigate',
+      guestSyncNote: 'Sign in to sync formula bookmarks and flashcard mastery across devices.',
+      bookmarkBtn: 'Bookmark',
+      bookmarkedBtn: 'Saved',
+    },
     gradeWord: (g) => `Grade ${g}`,
   },
 
@@ -1562,6 +1677,64 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       customReportTitle: (g) => `የ${g}ኛ ክፍል ልዩ የልምምድ ፈተና`,
       questionsUnit: 'ጥያቄዎች',
       minutesEst: (m) => `~${m} ደቂቃ ቆጣሪ`,
+    },
+    analytics: {
+      sectionTitle: 'የእድገትና የፈተና ትንተና',
+      sectionSubtitle: 'የውጤት ለውጥዎን እና በየፈተና ዓመቱ ያለዎትን ትክክለኛነት በግራፍ ይከታተሉ።',
+      trendTitle: 'የቅርብ ጊዜ የውጤት ለውጥ',
+      trendSubtitle: 'የተጠናቀቁ የልምምድ ፈተናዎች በጊዜ ቅደም ተከተል',
+      trendNeedMore: 'የውጤት ለውጥ ግራፉን ለማየት ቢያንስ 2 ፈተናዎችን ያጠናቅቁ።',
+      deltaUp: (d) => `ከመጀመሪያው +${d.toFixed(1)}% እድገት`,
+      deltaDown: (d) => `ከመጀመሪያው ${d.toFixed(1)}% ለውጥ`,
+      deltaFlat: 'ከመጀመሪያው የተረጋጋ ውጤት',
+      yearTitle: 'በፈተና ዓመት (ዓ.ም.) አማካይ ውጤት',
+      yearSubtitle: 'በየፈተና ዓመቱ የተመዘገበ አማካይ ትክክለኛነት',
+      yearEmpty: 'ገና የተጠናቀቀ ፈተና የለም።',
+      yearBest: (score) => `ከፍተኛ ${score}%`,
+      yearAttempts: (n) => `${n} ሙከራ${n === 1 ? '' : 'ዎች'}`,
+      weakSpotBadge: 'ትኩረት የሚፈልግ',
+      practiceWeakBtn: 'ይህን ትምህርት ተለማመድ',
+      practiceSubjectBtn: 'ተለማመድ',
+      weakGapLabel: (gap) => `ከ70% ዒላማ በ${gap}% ዝቅተኛ`,
+    },
+    formulas: {
+      openBtn: 'ቀመሮች እና ፍላሽካርዶች',
+      cardTitle: 'የቀመር ማስታወሻና ፍላሽካርዶች',
+      cardBody: '24 ዋና ዋና የሂሳብ፣ ፊዚክስ እና ኬሚስትሪ ቀመሮችን በፍላሽካርድ ይከልሱ።',
+      eyebrow: 'የሳይንስና ሂሳብ መከለሻ',
+      title: 'የቀመር ማስታወሻና ፍላሽካርዶች',
+      subtitle:
+        'የ8ኛ እና 12ኛ ክፍል ዋና ዋና የሂሳብ፣ ፊዚክስ እና ኬሚስትሪ ቀመሮችን ይፈልጉ፣ ለህትመት (PDF) ያዘጋጁ ወይም በፍላሽካርድ ይከልሱ።',
+      tabSheet: 'የቀመር ሰንጠረዥ',
+      tabFlashcards: 'ፍላሽካርዶች',
+      allSubjects: 'ሁሉም ትምህርቶች',
+      allGrades: 'ሁሉም ክፍሎች',
+      searchPlaceholder: 'ቀመር ወይም ርዕስ ይፈልጉ...',
+      bookmarkedOnly: 'የተቀመጡት ብቻ',
+      printSheetBtn: 'ሰንጠረዥ አትም',
+      emptyTitle: 'ተዛማጅ ቀመር አልተገኘም',
+      emptyBody: 'የፍለጋ ቃሉን ያጽዱ ወይም ሌላ ትምህርትና ክፍል ይምረጡ።',
+      resetFiltersBtn: 'ማጣሪያዎችን ዳግም ጀምር',
+      masteryLabel: (known, total) => `ከ${total} ${known} ያወቁት`,
+      reviewCountLabel: (n) => `${n} የሚከለሱ`,
+      tapToReveal: 'ቀመሩን ለማየት ይጫኑ ወይም Space ይንኩ',
+      tapToHide: 'ጥያቄውን ለማየት ይጫኑ ወይም Space ይንኩ',
+      frontLabel: 'የማስታወሻ ጥያቄ',
+      backLabel: 'ቀመርና ዋና ማስታወሻ',
+      variablesLabel: 'ተለዋዋጮችና ማብራሪያ',
+      examTipLabel: 'የፈተና ምክር',
+      prevBtn: 'ቀዳሚ',
+      nextBtn: 'ቀጣይ',
+      shuffleBtn: 'በውዝ (Shuffle)',
+      reviewAgainBtn: 'ዳግም ልየው',
+      knowItBtn: 'አውቀዋለሁ',
+      knownBadge: 'የታወቀ',
+      reviewBadge: 'ክለሳ ያስፈልጋል',
+      cardCounter: (idx, total) => `ካርድ ${idx} ከ ${total}`,
+      keyboardHint: 'አቋራጮች፦ ለመገልበጥ Space · ለመዘዋወር የቀስት ቁልፎች',
+      guestSyncNote: 'የቀመር Bookmark እና የፍላሽካርድ እድገትዎን ለማስቀመጥ በመለያዎ ይግቡ።',
+      bookmarkBtn: 'Bookmark',
+      bookmarkedBtn: 'ተቀምጧል',
     },
     gradeWord: (g) => `${g}ኛ ክፍል`,
   },

@@ -1,5 +1,6 @@
-import { ArrowRight, Bookmark, Flame, PlayCircle, RotateCcw, SlidersHorizontal, Target } from 'lucide-react';
+import { ArrowRight, BookOpen, Bookmark, Flame, PlayCircle, RotateCcw, SlidersHorizontal, Target } from 'lucide-react';
 import type { AppRoute } from '../components/Navbar';
+import { ProgressAnalyticsCharts } from '../components/ProgressAnalyticsCharts';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
   getTranslatedScoreBand,
@@ -145,10 +146,10 @@ export function DashboardPage({
               studyOverview.dailyGoal,
             );
             return (
-              <section className="mt-8 grid lg:grid-cols-12 gap-5 items-stretch">
-                {/* Streak & Daily Goal */}
-                <div className="lg:col-span-6 bg-white border border-[#dde2d9] rounded-xl p-6 flex flex-col justify-between gap-5">
-                  <div className="flex flex-wrap items-start justify-between gap-4">
+              <section className="mt-8 space-y-5">
+                {/* Full-width Streak & Daily Goal Strip */}
+                <div className="bg-white border border-[#dde2d9] rounded-xl p-6 grid lg:grid-cols-12 gap-6 items-center">
+                  <div className="lg:col-span-6 flex flex-wrap items-center justify-between gap-4">
                     <div>
                       <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#a66906]">
                         <Flame className="w-4 h-4" aria-hidden="true" />
@@ -165,7 +166,6 @@ export function DashboardPage({
                       </p>
                     </div>
 
-                    {/* Last 7 days calendar blocks */}
                     <div className="flex items-center gap-1.5" aria-label="Last 7 days activity">
                       {studyOverview.activeDaysLast7.map((day) => (
                         <div key={day.date} className="flex flex-col items-center gap-1">
@@ -184,8 +184,7 @@ export function DashboardPage({
                     </div>
                   </div>
 
-                  {/* Daily Question Goal Progress */}
-                  <div className="pt-4 border-t border-[#eff2ec]">
+                  <div className="lg:col-span-6 lg:pl-6 lg:border-l border-t lg:border-t-0 pt-4 lg:pt-0 border-[#eff2ec]">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="inline-flex items-center gap-1.5 font-semibold text-[#16201a]">
                         <Target className="w-3.5 h-3.5 text-[#15623a]" aria-hidden="true" />
@@ -220,7 +219,7 @@ export function DashboardPage({
                         </select>
                       </div>
                     </div>
-                    <div className="mt-2 h-2.5 w-full bg-[#eff2ec] rounded-sm overflow-hidden">
+                    <div className="mt-2.5 h-2.5 w-full bg-[#eff2ec] rounded-sm overflow-hidden">
                       <div
                         className="h-full bg-[#15623a] transition-all duration-300"
                         style={{ width: `${goalProgress.percent}%` }}
@@ -229,57 +228,83 @@ export function DashboardPage({
                   </div>
                 </div>
 
-                {/* Retry Wrong Answers Card */}
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ page: 'study', mode: 'wrong' })}
-                  className="lg:col-span-3 text-left bg-white border border-[#dde2d9] hover:border-[#a66906] rounded-xl p-6 flex flex-col justify-between gap-4 transition-colors cursor-pointer"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <RotateCcw className="w-5 h-5 text-[#a66906]" aria-hidden="true" />
-                      <span className="font-mono tabular-nums text-2xl font-bold text-[#16201a]">
-                        {studyOverview.wrongQuestionsCount}
-                      </span>
+                {/* 3 Even Focused Revision Cards */}
+                <div className="grid md:grid-cols-3 gap-5 items-stretch">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ page: 'study', mode: 'wrong' })}
+                    className="text-left bg-white border border-[#dde2d9] hover:border-[#a66906] rounded-xl p-6 flex flex-col justify-between gap-4 transition-colors cursor-pointer"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <RotateCcw className="w-5 h-5 text-[#a66906]" aria-hidden="true" />
+                        <span className="font-mono tabular-nums text-2xl font-bold text-[#16201a]">
+                          {studyOverview.wrongQuestionsCount}
+                        </span>
+                      </div>
+                      <h2 className="font-display text-lg font-bold text-[#16201a] mt-3">
+                        {t.study.retryWrongTitle}
+                      </h2>
+                      <p className="text-xs text-[#4b5850] mt-1 leading-relaxed">
+                        {t.study.retryWrongBody(studyOverview.wrongQuestionsCount)}
+                      </p>
                     </div>
-                    <h2 className="font-display text-lg font-bold text-[#16201a] mt-3">
-                      {t.study.retryWrongTitle}
-                    </h2>
-                    <p className="text-xs text-[#4b5850] mt-1 leading-relaxed">
-                      {t.study.retryWrongBody(studyOverview.wrongQuestionsCount)}
-                    </p>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#a66906]">
-                    {t.study.retryWrongBtn}
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </button>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#a66906]">
+                      {t.study.retryWrongBtn}
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </button>
 
-                {/* Bookmarks Card */}
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ page: 'study', mode: 'bookmarks' })}
-                  className="lg:col-span-3 text-left bg-white border border-[#dde2d9] hover:border-[#15623a] rounded-xl p-6 flex flex-col justify-between gap-4 transition-colors cursor-pointer"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <Bookmark className="w-5 h-5 text-[#15623a]" aria-hidden="true" />
-                      <span className="font-mono tabular-nums text-2xl font-bold text-[#16201a]">
-                        {studyOverview.bookmarkedCount}
-                      </span>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ page: 'study', mode: 'bookmarks' })}
+                    className="text-left bg-white border border-[#dde2d9] hover:border-[#15623a] rounded-xl p-6 flex flex-col justify-between gap-4 transition-colors cursor-pointer"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <Bookmark className="w-5 h-5 text-[#15623a]" aria-hidden="true" />
+                        <span className="font-mono tabular-nums text-2xl font-bold text-[#16201a]">
+                          {studyOverview.bookmarkedCount}
+                        </span>
+                      </div>
+                      <h2 className="font-display text-lg font-bold text-[#16201a] mt-3">
+                        {t.study.bookmarksTitle}
+                      </h2>
+                      <p className="text-xs text-[#4b5850] mt-1 leading-relaxed">
+                        {t.study.bookmarksBody(studyOverview.bookmarkedCount)}
+                      </p>
                     </div>
-                    <h2 className="font-display text-lg font-bold text-[#16201a] mt-3">
-                      {t.study.bookmarksTitle}
-                    </h2>
-                    <p className="text-xs text-[#4b5850] mt-1 leading-relaxed">
-                      {t.study.bookmarksBody(studyOverview.bookmarkedCount)}
-                    </p>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#15623a]">
-                    {t.study.bookmarksBtn}
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </button>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#15623a]">
+                      {t.study.bookmarksBtn}
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ page: 'formulas' })}
+                    className="text-left bg-white border border-[#dde2d9] hover:border-[#15623a] rounded-xl p-6 flex flex-col justify-between gap-4 transition-colors cursor-pointer"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <BookOpen className="w-5 h-5 text-[#15623a]" aria-hidden="true" />
+                        <span className="font-mono tabular-nums text-2xl font-bold text-[#16201a]">
+                          24
+                        </span>
+                      </div>
+                      <h2 className="font-display text-lg font-bold text-[#16201a] mt-3">
+                        {t.formulas.cardTitle}
+                      </h2>
+                      <p className="text-xs text-[#4b5850] mt-1 leading-relaxed">
+                        {t.formulas.cardBody}
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#15623a]">
+                      {t.formulas.openBtn}
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </button>
+                </div>
               </section>
             );
           })()}
@@ -301,7 +326,17 @@ export function DashboardPage({
               </button>
             </section>
           ) : (
-            <div className="mt-8 grid lg:grid-cols-12 gap-8 items-start">
+            <>
+              <ProgressAnalyticsCharts
+                attempts={dashboard.recentAttempts}
+                subjectProgress={dashboard.subjectProgress}
+                userGrade={user.grade}
+                onPracticeSubject={(grade, subjectId) =>
+                  onNavigate({ page: 'customQuiz', grade, subjectId })
+                }
+              />
+
+              <div className="mt-8 grid lg:grid-cols-12 gap-8 items-start">
               {/* Subject Mastery */}
               <section className="lg:col-span-5 bg-white border border-[#dde2d9] rounded-xl p-6">
                 <h2 className="font-display text-xl font-bold text-[#16201a]">
@@ -338,13 +373,28 @@ export function DashboardPage({
                               style={{ width: `${Math.max(4, Math.min(100, sp.averageScore))}%` }}
                             />
                           </div>
-                          <p className="text-xs text-[#66736b] mt-1 tabular-nums">
-                            {sp.attemptsCount}{' '}
-                            {sp.attemptsCount === 1
-                              ? t.dashboard.attemptSingular
-                              : t.dashboard.attemptPlural}{' '}
-                            · {t.dashboard.bestLabel} {sp.bestScore.toFixed(1)}%
-                          </p>
+                          <div className="flex items-center justify-between gap-2 mt-1">
+                            <p className="text-xs text-[#66736b] tabular-nums">
+                              {sp.attemptsCount}{' '}
+                              {sp.attemptsCount === 1
+                                ? t.dashboard.attemptSingular
+                                : t.dashboard.attemptPlural}{' '}
+                              · {t.dashboard.bestLabel} {sp.bestScore.toFixed(1)}%
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onNavigate({
+                                  page: 'customQuiz',
+                                  grade: user.grade,
+                                  subjectId: sp.subjectId,
+                                })
+                              }
+                              className="text-xs font-semibold text-[#15623a] hover:underline whitespace-nowrap cursor-pointer"
+                            >
+                              {t.analytics.practiceSubjectBtn} →
+                            </button>
+                          </div>
                         </div>
                       );
                     })}
@@ -441,6 +491,7 @@ export function DashboardPage({
                 </div>
               </section>
             </div>
+            </>
           )}
         </>
       )}

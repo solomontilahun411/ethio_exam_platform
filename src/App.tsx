@@ -18,6 +18,7 @@ import { CustomQuizPage } from './pages/CustomQuizPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ExamRunnerPage } from './pages/ExamRunnerPage';
 import { ExamsPage } from './pages/ExamsPage';
+import { FormulasPage } from './pages/FormulasPage';
 import { HomePage } from './pages/HomePage';
 import { OfflineRunnerPage } from './pages/OfflineRunnerPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -192,7 +193,10 @@ export default function App() {
 
         {route.page === 'customQuiz' && (
           <CustomQuizPage
+            key={`cq-${route.grade ?? 'default'}-${route.subjectId ?? 'all'}`}
             user={user}
+            initialGrade={route.grade}
+            initialSubjectId={route.subjectId}
             onNavigate={navigate}
             onStudyChanged={() => {
               void fetchStudyOverview()
@@ -201,6 +205,8 @@ export default function App() {
             }}
           />
         )}
+
+        {route.page === 'formulas' && <FormulasPage user={user} />}
 
         {route.page === 'about' && <AboutPage onNavigate={navigate} />}
 

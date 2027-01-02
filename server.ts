@@ -42,6 +42,7 @@ import {
   selectCustomQuizItems,
   type CustomQuizCandidate,
 } from './src/shared/customQuizLogic';
+import { isValidFormulaId, type FormulaMasteryStatus } from './src/shared/formulasLogic';
 import { isSafeImageUrl } from './src/shared/mathContent';
 import { computeStudyStreak } from './src/shared/studyLogic';
 
@@ -102,6 +103,8 @@ interface DatabaseState {
     questionCount: number;
     timestamp: string;
   }>;
+  formulaBookmarks?: Record<number, string[]>;
+  formulaMastery?: Record<number, Record<string, FormulaMasteryStatus>>;
 }
 
 const CURRENT_SEED_VERSION = 3;
@@ -2004,6 +2007,59 @@ async function startServer() {
     res.json({ recorded: true, questionCount: rawCount });
   });
 
+  // ---------- FORMULA SHEET & FLASHCARDS STATE ----------
+  app.get('/api/study/formulas/state', requireAuth, (req: AuthedRequest, res: Response) => {
+    const userId = req.authUser!.id;
+    const bookmarkedIds = db.formulaBookmarks?.[userId] ?? [];
+    const mastery = db.formulaMastery?.[userId] ?? {};
+    res.json({ bookmarkedIds, mastery });
+  });
+
+  app.post('/api/study/formulas/bookmark', requireAuth, (req: AuthedRequest, res: Response) => {
+    const formulaId = String(req.body?.formulaId ?? '').trim();
+    if (!isValidFormulaId(formulaId)) {
+      res.status(400).json({ error: 'Invalid formulaId.' });
+      return;
+    }
+    const userId = req.authUser!.id;
+    if (!db.formulaBookmarks) db.formulaBookmarks = {};
+    const current = new Set(db.formulaBookmarks[userId] ?? []);
+    let bookmarked = false;
+    if (current.has(formulaId)) {
+      current.delete(formulaId);
+      bookmarked = false;
+    } else {
+      current.add(formulaId);
+      bookmarked = true;
+    }
+    db.formulaBookmarks[userId] = Array.from(current);
+    saveDb(db);
+    res.json({ formulaId, bookmarked, bookmarkedIds: db.formulaBookmarks[userId] });
+  });
+
+  app.post('/api/study/formulas/mastery', requireAuth, (req: AuthedRequest, res: Response) => {
+    const formulaId = String(req.body?.formulaId ?? '').trim();
+    const status = String(req.body?.status ?? '').trim() as FormulaMasteryStatus;
+    if (!isValidFormulaId(formulaId)) {
+      res.status(400).json({ error: 'Invalid formulaId.' });
+      return;
+    }
+    if (status !== 'unseen' && status !== 'review' && status !== 'known') {
+      res.status(400).json({ error: 'status must be unseen, review, or known.' });
+      return;
+    }
+    const userId = req.authUser!.id;
+    if (!db.formulaMastery) db.formulaMastery = {};
+    if (!db.formulaMastery[userId]) db.formulaMastery[userId] = {};
+    if (status === 'unseen') {
+      delete db.formulaMastery[userId][formulaId];
+    } else {
+      db.formulaMastery[userId][formulaId] = status;
+    }
+    saveDb(db);
+    res.json({ formulaId, status, mastery: db.formulaMastery[userId] });
+  });
+
   // Unknown API routes return clean JSON 404
   app.use('/api/*', (_req, res) => {
     res.status(404).json({ error: 'API endpoint not found.' });
@@ -2013,7 +2069,10 @@ async function startServer() {
   const isProd = process.env.NODE_ENV === 'production';
   if (!isProd) {
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: process.env.DISABLE_HMR !== 'true',
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
